@@ -1,22 +1,23 @@
 import sqlite3
 import pandas as pd
 import os
-import logging
+from utils.logging import setup_logger  #centralising the logging function
 
 class DataExtractor:
-    def __init__(self, db_path, output):
+    def __init__(self, db_path, output, log_dir):
         self.db_path = db_path
         self.output = output
         self.conn = None
 
-        logging.basicConfig(filename = os.path.join(output, "extraction_log"), level =logging.INFO, format = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s'))
+        self.logger = setup_logger(log_dir)
+        os.makedirs(output, exist_ok=True)
 
     def connect(self):
         try:
             self.conn = sqlite3.connect(self.db_path)
-            logging.info("Database connection established")
+            self.logger.info("Database connection established")
         except Exception as e:
-            logging.error(f"Failed to connect: {e}")
+            self.logger.error(f"Failed to connect: {e}")
 
     def get_tables(self):
         try:
@@ -25,10 +26,10 @@ class DataExtractor:
             tables = [row[0] for row in cursor.fetchall()]
             # use of for loop: to give output as strings and not as tuples (immutable)
             # sqlite_master: each row has just one column -> table_name
-            logging.info(f"Tables found: {len(tables)}")
+            self.logger.info(f"Tables found: {len(tables)}")
             return tables
         except Exception as e:
-            logging.error(f"Failed to get tables: {e}")
+            self.logger.error(f"Failed to get tables: {e}")
             return []
 
     def extract_tables(self):
@@ -37,11 +38,12 @@ class DataExtractor:
             try:
                 df = pd.read_sql(f"SELECT * FROM {table}", con=self.conn)
                 each_output = os.path.join(self.output, f"{table}.csv")
-                logging.info(f"Extracting and Saving table: {table}")
+                df.to_csv(each_output, index=False)
+                self.logger.info(f"Extracting and Saving table: {table}")
             except Exception as e:
-                logging.error(f"Failed to extract table: {e}")
+                self.logger.error(f"Failed to extract table: {e}")
 
     def close(self):
         if self.conn:
             self.conn.close()
-            logging.info("Database connection closed")
+            self.logger.info("Database connection closed")
