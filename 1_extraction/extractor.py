@@ -31,5 +31,17 @@ class DataExtractor:
             logging.error(f"Failed to get tables: {e}")
             return []
 
+    def extract_tables(self):
+        tables = self.get_tables()
+        for table in tables:
+            try:
+                df = pd.read_sql(f"SELECT * FROM {table}", con=self.conn)
+                each_output = os.path.join(self.output, f"{table}.csv")
+                logging.info(f"Extracting and Saving table: {table}")
+            except Exception as e:
+                logging.error(f"Failed to extract table: {e}")
 
-
+    def close(self):
+        if self.conn:
+            self.conn.close()
+            logging.info("Database connection closed")
