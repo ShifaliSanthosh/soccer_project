@@ -1,0 +1,9 @@
+# Virtual environment
+venv/
+
+# PyCharm settings
+.idea/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
