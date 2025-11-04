@@ -13,4 +13,3 @@ venv/
 Thumbs.db
 
 *.sqlite
-*.csv
