@@ -9,7 +9,7 @@ class DataExtractor:
         self.output = output
         self.conn = None
 
-        self.logger = get_logger(log_dir)
+        self.logger = get_logger("Extractor", log_file = "extraction.log", log_dir = log_dir)
         os.makedirs(output, exist_ok=True)
 
     def connect(self):
