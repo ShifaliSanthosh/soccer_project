@@ -1,7 +1,7 @@
 import sqlite3
 import pandas as pd
 import os
-from utils.logging import setup_logger  #centralising the logging function
+from utils.logger import get_logger  #centralising the logging function
 
 class DataExtractor:
     def __init__(self, db_path, output, log_dir):
@@ -9,7 +9,7 @@ class DataExtractor:
         self.output = output
         self.conn = None
 
-        self.logger = setup_logger(log_dir)
+        self.logger = get_logger(log_dir)
         os.makedirs(output, exist_ok=True)
 
     def connect(self):
