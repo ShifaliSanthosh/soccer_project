@@ -50,10 +50,14 @@ class DataCleaner:
             df = df.filter(col("home_team") != col("away_team"))
 
             # 10. invalid value filtering
+            range_x = ["rating", "potential", "stamina"]
 
-
-
+            for col_name in df.columns:
+                for key in range_x:
+                    if key in col_name:
+                        df = df.filter((col(col_name) >= 0) & (col(col_name) <= 100))
             return df
+
         except Exception as e:
             self.logger.error(f"Error cleaning data of {table_name}: {e}")
             return None
