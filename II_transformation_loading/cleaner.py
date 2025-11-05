@@ -70,7 +70,8 @@ class DataCleaner:
                 df["name"] = df["name"].str.title()
 
             # 14. renaming the column names without underscore
-            df.columns = [col_name.replace("_", " ").title() for col_name in df.columns]
+            df.columns = [col_name.replace("_", " ").title().replace("Id", "ID").replace("Api", "API").replace("Fifa", "FIFA")
+                          for col_name in df.columns]
 
             return df
 
