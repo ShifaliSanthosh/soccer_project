@@ -1,30 +1,30 @@
 import pandas as pd
 import os
+import json
 
-country = pd.read_csv("cleaned_data/Country cleaned.csv")
-league = pd.read_csv("cleaned_data/League cleaned.csv")
-match = pd.read_csv("cleaned_data/Match cleaned.csv")
-player = pd.read_csv("cleaned_data/Player cleaned.csv")
-player_attributes = pd.read_csv("cleaned_data/Player_Attributes cleaned.csv")
-team = pd.read_csv("cleaned_data/Team cleaned.csv")
-team_attributes = pd.read_csv("cleaned_data/Team_Attributes cleaned.csv")
-
+folders = 'cleaned'
+output_file = 'queries.cql'
 queries =[]
 
-for _, row in country.itterrows():
-    queries.append(f"""
-    MERGE (:Country {{id : {row['ID']}, name : '{row['Name']}'}}) ;
-""")
+#a function read through the files in cleaned data folder
+def json_string(props):
+    return json.dumps(props).replace('"', '\\"')
 
-for _, row in league.itterrows():
-    queries.append(f"""
-    MATCH (c:Country {{id : {row['Country ID']}}})
-    MERGE (l: League {{id : {row['ID']}, name: '{row['Name']}'}})
-    MERGE (l) - [:IN_COUNTRY] -> (c); """)
+for filename in os.listdir(folders):
+    if filename.endswith('.csv'):
+        filepath = os.path.join(folders, filename)
+        named = (os.path.splitext(filename)[0].replace(" ", "")
+                 .replace("_", ""))
 
-for _, row in match.iterrows():
-    queries.append(f"""
-    MATCH (c:League {{id : {row['League ID']}}})
-    MERGE (m: Match {{id : {row['ID']}, date: '{row['Date']}'}})
-    MERGE (l)-[:PART_OF]-> (l); 
-""")
+        df = pd.read_csv(filepath)
+
+        for _, row in df.iterrows():
+            props = {col: row[col] for col in df.columns}
+            props_string = json_string(props)
+
+            key = df.columns[0]
+            value = row[key]
+            value = f'"{value}"' if isinstance(value, str) else value
+
+            query = f'MERGE (n:{named} {{{key}: "{value}"}}) SET n += {props_string};'
+            queries.append(query)
