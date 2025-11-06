@@ -19,11 +19,9 @@ class DataCleaner:
             # 3. remove duplicate rows
             df = df.drop_duplicates(subset=select_cols)
 
-            # 4. replace nulls with unknown or 0
+            # 4. replace nulls with 0
             for col_name in df.columns:
-                if df[col_name].dtype == 'object':
-                    df[col_name] = df[col_name].fillna("unknown")
-                elif pd.api.types.is_integer_dtype(df[col_name]):
+                if pd.api.types.is_integer_dtype(df[col_name]):
                     df[col_name] = df[col_name].fillna(0)
 
             # 5. drop if more than one column is null
@@ -69,7 +67,12 @@ class DataCleaner:
             if "name" in df.columns:
                 df["name"] = df["name"].str.title()
 
-            # 14. renaming the column names without underscore
+            # 14. merging team long name and short name
+            if "team_long_name" in df.columns and "team_short_name" in df.columns:
+                df["Team Name"] = df["team_long_name"].fillna("").str.strip() + " (" + df["team_short_name"].fillna(
+                    "").str.strip() + ")"
+
+            # 15. renaming the column names without underscore
             df.columns = [col_name.replace("_", " ").title().replace("Id", "ID").replace("Api", "API").replace("Fifa", "FIFA")
                           for col_name in df.columns]
 

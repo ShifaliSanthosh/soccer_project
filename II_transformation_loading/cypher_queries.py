@@ -9,7 +9,6 @@ def generate_queries(logger):
     # a function to convert dictionary to Cypher map string
     def dict_to_cypher_map(d):
         def format_key(k):
-            # Escape keys with spaces or special characters
             return f"`{k}`" if not k.isidentifier() else k
 
         def format_value(v):
@@ -26,28 +25,28 @@ def generate_queries(logger):
     for filename in os.listdir(folders):
         if filename.endswith('.csv'):
             filepath = os.path.join(folders, filename)
-            named = (os.path.splitext(filename)[0]
-                     .replace(" cleaned", "")
-                     .replace(" ", "")
-                     .replace("_", ""))
+            named = os.path.splitext(filename)[0].replace(" cleaned", "").replace(" ", "").replace("_", "")
 
-            df = pd.read_csv(filepath)
+            try:
+                df = pd.read_csv(filepath)
+                key = df.columns[0]
 
-            for _, row in df.iterrows():
-                try:
-                    props = {col: row[col] for col in df.columns}
-                    props = {k: ("" if pd.isna(v) else v) for k, v in props.items()}
-                    props_string = dict_to_cypher_map(props)
+                for _, row in df.iterrows():
+                    try:
+                        props = {col: row[col] if pd.notna(row[col]) else "" for col in df.columns}
+                        props_string = dict_to_cypher_map(props)
 
-                    key = df.columns[0]
-                    value = row[key]
-                    merge_value = f'"{value}"' if isinstance(value, str) else value
+                        value = row[key]
+                        merge_value = f'"{value}"' if isinstance(value, str) else value
 
-                    query = f'MERGE (n:{named} {{{key}: {merge_value}}}) SET n += {props_string};'
-                    queries.append(query)
+                        query = f'MERGE (n:{named} {{{key}: {merge_value}}}) SET n += {props_string};'
+                        queries.append(query)
 
-                except Exception as e:
-                    logger.error(f"Error generating query for row in {filename}: {e}")
+                    except Exception as e:
+                        logger.error(f"Error generating query for row in {filename}: {e}")
+
+            except Exception as e:
+                logger.error(f"Error reading file {filename}: {e}")
 
     relationships = [
         # country & league
