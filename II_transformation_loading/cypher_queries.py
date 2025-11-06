@@ -1,34 +1,49 @@
 import pandas as pd
 import os
-import json
 
 def generate_queries(logger):
     folders = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "cleaned"))
     output_file = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "queries.cql"))
-    queries =[]
+    queries = []
 
-    #a function read through the files in cleaned data folder
-    def json_string(props):
-        return json.dumps(props).replace('"', '\\"')
+    # a function to convert dictionary to Cypher map string
+    def dict_to_cypher_map(d):
+        def format_key(k):
+            # Escape keys with spaces or special characters
+            return f"`{k}`" if not k.isidentifier() else k
 
+        def format_value(v):
+            if isinstance(v, str):
+                return f'"{v}"'
+            elif pd.isna(v) or v == "":
+                return 'null'
+            else:
+                return str(v)
+
+        return '{' + ', '.join(f'{format_key(k)}: {format_value(v)}' for k, v in d.items()) + '}'
+
+    # read through the files in cleaned data folder
     for filename in os.listdir(folders):
         if filename.endswith('.csv'):
             filepath = os.path.join(folders, filename)
-            named = (os.path.splitext(filename)[0].replace(" ", "")
-                     .replace("_", "").replace(" cleaned", ""))
+            named = (os.path.splitext(filename)[0]
+                     .replace(" cleaned", "")
+                     .replace(" ", "")
+                     .replace("_", ""))
 
             df = pd.read_csv(filepath)
 
             for _, row in df.iterrows():
                 try:
                     props = {col: row[col] for col in df.columns}
-                    props_string = json_string(props)
+                    props = {k: ("" if pd.isna(v) else v) for k, v in props.items()}
+                    props_string = dict_to_cypher_map(props)
 
                     key = df.columns[0]
                     value = row[key]
-                    value = f'"{value}"' if isinstance(value, str) else value
+                    merge_value = f'"{value}"' if isinstance(value, str) else value
 
-                    query = f'MERGE (n:{named} {{{key}: "{value}"}}) SET n += {props_string};'
+                    query = f'MERGE (n:{named} {{{key}: {merge_value}}}) SET n += {props_string};'
                     queries.append(query)
 
                 except Exception as e:
@@ -37,18 +52,18 @@ def generate_queries(logger):
     relationships = [
         # country & league
         """
-        MATCH (l: League), (c:Country)
+        MATCH (l:League), (c:Country)
         WHERE l.`Country ID` = c.ID
-        MERGE (l) - [:IN_COUNTRY] -> (c);
+        MERGE (l)-[:IN_COUNTRY]->(c);
         """,
 
         # match & league (country - redundant)
         """
-        MATCH (m: Match), (l: League)
+        MATCH (m:Match), (l:League)
         WHERE m.`League ID` = l.ID
-        MERGE (m)-[:PART_OF]-> (l);
-        """
-        
+        MERGE (m)-[:PART_OF]->(l);
+        """,
+
         # team & match (1 - home)
         """
         MATCH (t:Team), (m:Match)
@@ -60,21 +75,21 @@ def generate_queries(logger):
         """
         MATCH (t:Team), (m:Match)
         WHERE m.`Away Team API ID` = t.`Team API ID`
-        MERGE (t)-[:PLAYED_HOME]->(m);
+        MERGE (t)-[:PLAYED_AWAY]->(m);
         """,
 
         # player & player attributes
         """
-        MATCH (p: Player), (pa: PlayerAttributes)
+        MATCH (p:Player), (pa:PlayerAttributes)
         WHERE p.`Player API ID` = pa.`Player API ID`
-        MERGE (p)-[:HAS_ATTRIBUTES]->(pa)
+        MERGE (p)-[:HAS_ATTRIBUTES]->(pa);
         """,
 
         # team & team attributes
         """
-        MATCH (t: Team), (ta: TeamAttributes)
+        MATCH (t:Team), (ta:TeamAttributes)
         WHERE t.`Team API ID` = ta.`Team API ID`
-        MERGE (t)-[:HAS_ATTRIBUTES]->(ta)
+        MERGE (t)-[:HAS_ATTRIBUTES]->(ta);
         """
     ]
 
@@ -83,4 +98,3 @@ def generate_queries(logger):
     with open(output_file, 'w', encoding='utf-8') as f:
         for q in queries:
             f.write(q.strip() + '\n')
-

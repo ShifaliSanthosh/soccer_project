@@ -36,7 +36,7 @@ class DataCleaner:
                     df = df[df["date"].notnull()]
                     df = df[df["date"] <= pd.Timestamp(date.today())]
 
-            # 7. negative goal values or
+            # 7. negative goal values
             if "home_team_goal" in df.columns and "away_team_goal" in df.columns:
                 df = df[(df["home_team_goal"] >= 0) & (df["away_team_goal"] >= 0)]
 
