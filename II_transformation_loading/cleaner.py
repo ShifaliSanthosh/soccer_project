@@ -79,13 +79,13 @@ class DataCleaner:
                 col_name.replace("_", " ").title().replace("Id", "ID").replace("Api", "API").replace("Fifa", "FIFA")
                 for col_name in df.columns]
 
-            # 16. only 3 recent entries in Player_Attributes since the data is huge (184K rows)
+            # 16. only 5 recent entries in Player_Attributes since the data is huge (184K rows)
             if table_name == "Player_Attributes" and "Player API ID" in df.columns and "Date" in df.columns:
                 self.logger.info(f"Before filtering Player_Attributes: {len(df)} rows")
                 self.logger.info(f"Unique Player API IDs: {df['Player API ID'].nunique()}")
                 df["Date"] = pd.to_datetime(df["Date"], errors='coerce')
                 df.sort_values(by=["Player API ID", "Date"], ascending=[True, False], inplace=True)
-                df = df.groupby("Player API ID").head(3).reset_index(drop=True)
+                df = df.groupby("Player API ID").head(5).reset_index(drop=True)
                 self.logger.info(f"After filtering Player_Attributes: {len(df)} rows")
 
             return df
