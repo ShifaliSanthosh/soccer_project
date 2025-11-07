@@ -26,6 +26,7 @@ def main():
                 if cleaned_df is None:
                     logger.error(f"Cleaning failed for {filename}")
                     continue
+                logger.info(f"Cleaned {filename}: {len(cleaned_df)} rows")
 
                 cleaned_csv_path = os.path.join(cleaned_folder, table_name + " cleaned.csv")
                 cleaned_df.to_csv(cleaned_csv_path, index=False)

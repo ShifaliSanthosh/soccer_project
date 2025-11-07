@@ -21,7 +21,9 @@ class DataCleaner:
 
             # 4. replace nulls with 0
             for col_name in df.columns:
-                if pd.api.types.is_integer_dtype(df[col_name]):
+                if df[col_name].dtype == 'object':
+                    df[col_name] = df[col_name].fillna("unknown")
+                elif pd.api.types.is_integer_dtype(df[col_name]):
                     df[col_name] = df[col_name].fillna(0)
 
             # 5. drop if more than one column is null
@@ -73,8 +75,18 @@ class DataCleaner:
                     "").str.strip() + ")"
 
             # 15. renaming the column names without underscore
-            df.columns = [col_name.replace("_", " ").title().replace("Id", "ID").replace("Api", "API").replace("Fifa", "FIFA")
-                          for col_name in df.columns]
+            df.columns = [
+                col_name.replace("_", " ").title().replace("Id", "ID").replace("Api", "API").replace("Fifa", "FIFA")
+                for col_name in df.columns]
+
+            # 16. only 3 recent entries in Player_Attributes since the data is huge (184K rows)
+            if table_name == "Player_Attributes" and "Player API ID" in df.columns and "Date" in df.columns:
+                self.logger.info(f"Before filtering Player_Attributes: {len(df)} rows")
+                self.logger.info(f"Unique Player API IDs: {df['Player API ID'].nunique()}")
+                df["Date"] = pd.to_datetime(df["Date"], errors='coerce')
+                df.sort_values(by=["Player API ID", "Date"], ascending=[True, False], inplace=True)
+                df = df.groupby("Player API ID").head(3).reset_index(drop=True)
+                self.logger.info(f"After filtering Player_Attributes: {len(df)} rows")
 
             return df
 
