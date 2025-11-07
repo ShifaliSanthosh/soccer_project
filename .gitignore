@@ -14,3 +14,6 @@ Thumbs.db
 
 *.sqlite
 *.cql
+
+# exceeding logs
+neo4j_load.log

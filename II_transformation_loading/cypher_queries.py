@@ -81,14 +81,14 @@ def generate_queries(logger):
         """
         MATCH (p:Player), (pa:PlayerAttributes)
         WHERE p.`Player API ID` = pa.`Player API ID`
-        MERGE (p)-[:HAS_ATTRIBUTES]->(pa);
+        MERGE (p)-[:HAS_PLAYER_ATTRIBUTES]->(pa);
         """,
 
         # team & team attributes
         """
         MATCH (t:Team), (ta:TeamAttributes)
         WHERE t.`Team API ID` = ta.`Team API ID`
-        MERGE (t)-[:HAS_ATTRIBUTES]->(ta);
+        MERGE (t)-[:HAS_TEAM_ATTRIBUTES]->(ta);
         """
     ]
 

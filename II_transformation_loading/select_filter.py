@@ -22,7 +22,7 @@ class SelectFilter:
                       "away_player_5", "away_player_6", "away_player_7", "away_player_8",
                       "away_player_9", "away_player_10", "away_player_11",
                       "B365H", "B365D", "B365A", "BWH", "BWD", "IWH", "IWD", "IWA",
-                      "LBH", "LBD", "LBA", "PSH", "PSD", "PSA", "WHH", "WHD", "WHA", "GBA", "GBD", "GBH"
+                      "LBH", "LBD", "LBA", "PSH", "PSD", "PSA", "WHH", "WHD", "WHA", "GBA", "GBD", "GBH",
                       "SJH", "SJD", "SJA", "VCA", "VCD", "VCH", "BSD", "BSA", "BSH", "BWA", "SJH"
                       "cross", "possession"
                       ],
