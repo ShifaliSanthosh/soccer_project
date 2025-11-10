@@ -1,4 +1,7 @@
-pandas
-pyspark
+pandas~=2.3.3
+pyspark~=4.0.1
 pyarrow
-neo4j
+neo4j~=6.0.2
+fastapi~=0.121.1
+uvicorn
+pydantic~=2.12.4
