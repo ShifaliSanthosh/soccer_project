@@ -1,5 +1,6 @@
 from neo4j import GraphDatabase
 from utils.logger import get_logger
+from queries import QUERIES
 
 logger = get_logger("neo4j_connect", log_file="neo4j_queries.log", log_dir="logs")
 
