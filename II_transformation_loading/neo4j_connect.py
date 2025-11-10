@@ -16,18 +16,22 @@ def run_queries(file_path, logger):
                     queries = f.read().split(';')
                     logger.info(f"Total queries found: {len(queries)}")
 
-                    for query in queries:
+                    for idx, query in enumerate(queries, start=1):
                         query = query.strip()
                         if query:
+                            logger.info(f"Executing query {idx}/{len(queries)}: {query[:100]}...")  # Preview first 100 chars
                             try:
-                                # Run each query inside a transaction
                                 with session.begin_transaction() as tx:
-                                    tx.run(query)
-                                logger.debug(f"Executing query: {query}")
-                                logger.info("Successfully executed query.")
+                                    result = tx.run(query)
+                                    summary = result.consume()
+
+                                logger.info(f"Query {idx} executed successfully.")
+                                logger.info(f"Nodes created: {summary.counters.nodes_created}, "
+                                            f"Relationships created: {summary.counters.relationships_created}, "
+                                            f"Properties set: {summary.counters.properties_set}")
                             except Exception as e:
-                                logger.error(f"Failed to execute query: {query}")
-                                logger.exception(f"Error executing query: {query}")
+                                logger.error(f"Failed to execute query {idx}: {query[:100]}...")
+                                logger.exception(f"Error: {str(e)}")
             except Exception as e:
                 logger.error(f"Failed to read query file: {e}")
     except Exception as e:
