@@ -74,3 +74,6 @@ class Neo4jConnector:
     def get_all_matches(self, page: int = 1, page_size: int = 10):
         skip = (page - 1) * page_size
         return self.run_query("all_matches", {"skip": skip, "limit": page_size})
+
+    def get_match_with_team_names(self, match_id: int):
+        return self.run_query("match_with_team_names", {"match_id": match_id})

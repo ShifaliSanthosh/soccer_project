@@ -19,4 +19,16 @@ QUERIES = {
     "all_countries": "MATCH (c: Country) RETURN c SKIP $skip LIMIT $limit",
 
     "all_matches": "MATCH (m:Match) RETURN m SKIP $skip LIMIT $limit",
+
+    "match_with_team_names": """
+        MATCH (m:Match {ID: $match_id})
+        OPTIONAL MATCH (home:Team)-[:PLAYED_HOME]->(m)
+        OPTIONAL MATCH (away:Team)-[:PLAYED_AWAY]->(m)
+        RETURN {
+            match_id: m.ID,
+            match_date: m.`Date`,
+            home_team_name: home.`Team Long Name`,
+            away_team_name: away.`Team Long Name`
+        } AS result
+    """
 }

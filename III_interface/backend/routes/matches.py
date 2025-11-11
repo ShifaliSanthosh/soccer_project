@@ -13,3 +13,12 @@ def get_all_matches(page: int = 1, page_size: int = 10):
     if not data:
         raise HTTPException(status_code=404, detail="No Matches found")
     return data
+
+
+@router.get("/matches/{ID}")
+def get_match_with_team_names(match_id: int):
+    logger.info(f"Fetching Match details for ID={match_id}")
+    data = db.get_match_with_team_names(match_id)
+    if not data:
+        raise HTTPException(status_code=404, detail=f"No match found with ID {match_id}")
+    return data
