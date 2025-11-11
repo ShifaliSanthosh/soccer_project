@@ -1,6 +1,6 @@
 from neo4j import GraphDatabase
 from utils.logger import get_logger
-from queries import QUERIES
+from .queries import QUERIES
 
 logger = get_logger("neo4j_connect", log_file="neo4j_queries.log", log_dir="logs")
 
@@ -13,14 +13,53 @@ class Neo4jConnector:
         self.driver.close()
         logger.info("Neo4j driver closed.")
 
-    def get_league_by_id(self, ID: int):
-        query = "MATCH (l:League {ID: $ID}) RETURN l"
+    def run_query(self, query_key, parameters= None):
+        query = QUERIES.get(query_key)
+        if not query:
+            logger.error("Query '{}' not found.".format(query_key))
+            return []
+        logger.info(f"Running query: [{query}] with parameters: {parameters}")
         with self.driver.session() as session:
-            result = session.run(query, ID=ID)
-            return [dict(record["l"]) for record in result]
+            try:
+                result = session.run(query, parameters or {})
+                data = [record.data() for record in result]
+                logger.info(f"Query [{query_key}] returned {len(data)} records")
+                return data
+            except Exception as e:
+                logger.exception(f"Query [{query_key}] failed with exception: {e}")
+                return []
 
-    def get_team_by_id(self, ID: int):
-        query = "MATCH (t:Team {ID: $ID}) RETURN t"
-        with self.driver.session() as session:
-            result = session.run(query, ID=ID)
-            return [dict(record["t"]) for record in result]
+    def get_summary(self):
+        return self.run_query("summary")
+
+    def get_all_teams(self, page: int = 1, page_size: int = 10):
+        skip = (page -1) * page_size
+        return self.run_query("all_teams", {"skip": skip, "limit": page_size})
+
+    def get_team_by_id(self, team_api_id):
+        return self.run_query("team_by_api_id", {"team_api_id": team_api_id})
+
+    def get_all_players(self, page: int = 1, page_size: int = 10):
+        skip = (page -1) * page_size
+        return self.run_query("all_players", {"skip": skip, "limit": page_size})
+
+    def get_player_by_name(self, player_name):
+        return self.run_query("player_by_name", {"player_name": player_name})
+
+    def get_all_leagues(self, page: int = 1, page_size: int = 10):
+        skip = (page -1) * page_size
+        return self.run_query("all_leagues", {"skip": skip, "limit": page_size})
+
+    def get_league_by_id(self, league_id):
+        return self.run_query("league_by_id", {"league_id": league_id})
+
+    def get_all_countries(self, page: int = 1, page_size: int = 10):
+        skip = (page - 1) * page_size
+        return self.run_query("all_countries", {"skip": skip, "limit": page_size})
+
+    def get_all_matches(self, page: int = 1, page_size: int = 10):
+        skip = (page - 1) * page_size
+        return self.run_query("all_matches", {"skip": skip, "limit": page_size})
+
+    def get_match_by_id(self, match_id):
+        return self.run_query("match_by_id", {"match_id": match_id})

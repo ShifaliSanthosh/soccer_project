@@ -1,13 +1,23 @@
 from fastapi import APIRouter, HTTPException
-from ..neo4j_connector import Neo4jConnector
-from ..models import Team
+from typing import List
+from ..models import DynamicNode
+from ..dependencies import db, get_logger_for
 
+logger = get_logger_for("teams_route")
 router = APIRouter()
-db = Neo4jConnector()
 
-@router.get("/teams/{ID}", response_model=Team)
-def get_team(ID: int):
-    data = db.get_team_by_id(ID)
+@router.get("/teams", response_model=List[DynamicNode])
+def get_all_teams(page: int = 0, page_size: int = 10):
+    logger.info(f"Get all Teams page ={page}")
+    data = db.get_all_teams(page, page_size)
     if not data:
-        raise HTTPException(status_code=404, detail="Team not found")
-    return Team(**data[0])
+        raise HTTPException(status_code=404, detail="No teams found")
+    return data
+
+@router.get("/teams/{ID}", response_model=DynamicNode)
+def get_team_by_id(team_api_id: int):
+    logger.info(f"Get Team {team_api_id}")
+    data = db.get_team_by_id(team_api_id)
+    if not data:
+        raise HTTPException(status_code=404, detail=F"No team found with API ID {team_api_id}")
+    return data
