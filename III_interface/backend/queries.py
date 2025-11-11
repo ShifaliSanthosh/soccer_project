@@ -11,12 +11,14 @@ QUERIES = {
         OPTIONAL MATCH (p)-[:HAS_PLAYER_ATTRIBUTES]->(pa:PlayerAttributes)
         RETURN p, collect(pa) AS player_attributes""",
 
-    "all_leagues": "MATCH (l: League) RETURN l SKIP $skip LIMIT $limit",
-    "league_by_id": """MATCH (l : League {ID: $league_id}) 
-        OPTIONAL MATCH (l)-[:BELONGS_TO]->(c:Country)
-        RETURN l, c""",
-
-    "all_countries": "MATCH (c: Country) RETURN c SKIP $skip LIMIT $limit",
+    "countries_with_leagues": """
+        MATCH (l:League)-[:IN_COUNTRY]->(c:Country)
+        RETURN {
+            id: c.ID,
+            country: c.Name,
+            league: l.Name
+        } AS result
+        ORDER BY c.ID""",
 
     "all_matches": "MATCH (m:Match) RETURN m SKIP $skip LIMIT $limit",
 

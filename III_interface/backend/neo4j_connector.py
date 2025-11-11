@@ -60,16 +60,16 @@ class Neo4jConnector:
             "player_attributes": record["player_attributes"]
         }
 
-    def get_all_leagues(self, page: int = 1, page_size: int = 10):
-        skip = (page -1) * page_size
-        return self.run_query("all_leagues", {"skip": skip, "limit": page_size})
-
-    def get_league_by_id(self, league_id):
-        return self.run_query("league_by_id", {"league_id": league_id})
-
-    def get_all_countries(self, page: int = 1, page_size: int = 10):
-        skip = (page - 1) * page_size
-        return self.run_query("all_countries", {"skip": skip, "limit": page_size})
+    def get_all_countries_with_leagues(self):
+        result = self.run_query("countries_with_leagues", {})
+        return [
+            {
+                "id": str(record["result"].get("id", "")),
+                "country": record["result"]["country"],
+                "league": record["result"]["league"]
+            }
+            for record in result
+        ]
 
     def get_all_matches(self, page: int = 1, page_size: int = 10):
         skip = (page - 1) * page_size
