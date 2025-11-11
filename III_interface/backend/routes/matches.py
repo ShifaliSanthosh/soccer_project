@@ -13,11 +13,3 @@ def get_all_matches(page: int = 1, page_size: int = 10):
     if not data:
         raise HTTPException(status_code=404, detail="No Matches found")
     return data
-
-@router.get("/matches/{ID}", response_model=List[DynamicNode])
-def get_all_matches(match_id: int):
-    logger.info(f"Fetching Match by ID: {match_id}")
-    data = db.get_match_by_id(match_id)
-    if not data:
-        raise HTTPException(status_code=404, detail=f"match with ID={match_id} not found")
-    return data

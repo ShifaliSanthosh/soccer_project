@@ -37,14 +37,28 @@ class Neo4jConnector:
         return self.run_query("all_teams", {"skip": skip, "limit": page_size})
 
     def get_team_by_id(self, team_api_id):
-        return self.run_query("team_by_api_id", {"team_api_id": team_api_id})
+        result = self.run_query("team_by_api_id", {"team_api_id": team_api_id})
+        if not result:
+            return None
+        record = result[0]  # single row
+        return {
+            "team": record["t"],
+            "team_attributes": record["team_attributes"]
+        }
 
     def get_all_players(self, page: int = 1, page_size: int = 10):
         skip = (page -1) * page_size
         return self.run_query("all_players", {"skip": skip, "limit": page_size})
 
     def get_player_by_name(self, player_name):
-        return self.run_query("player_by_name", {"player_name": player_name})
+        result = self.run_query("player_by_name", {"player_name": player_name})
+        if not result:
+            return None
+        record = result[0]
+        return {
+            "player": record["p"],
+            "player_attributes": record["player_attributes"]
+        }
 
     def get_all_leagues(self, page: int = 1, page_size: int = 10):
         skip = (page -1) * page_size
@@ -60,6 +74,3 @@ class Neo4jConnector:
     def get_all_matches(self, page: int = 1, page_size: int = 10):
         skip = (page - 1) * page_size
         return self.run_query("all_matches", {"skip": skip, "limit": page_size})
-
-    def get_match_by_id(self, match_id):
-        return self.run_query("match_by_id", {"match_id": match_id})
