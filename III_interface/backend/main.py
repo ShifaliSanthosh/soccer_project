@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from .routes.teams import router as teams_router
 from .routes.players import router as players_router
 from .routes.matches import router as matches_router
@@ -10,12 +11,20 @@ logger = get_logger("main_app", log_file="fastapi_app.log", log_dir="logs")
 
 app = FastAPI(title="Neo4j Football API")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # Include routers
-app.include_router(summary_router, prefix="/summary", tags=["Summary"])
-app.include_router(teams_router, prefix="/teams", tags=["Teams"])
-app.include_router(players_router, prefix="/players", tags=["Players"])
-app.include_router(matches_router, prefix="/matches", tags=["Matches"])
-app.include_router(countries_leagues_router, prefix="/countries-leagues", tags=["Countries & Leagues"])  # ✅ NEW
+app.include_router(summary_router, tags=["Summary"])
+app.include_router(teams_router, tags=["Teams"])
+app.include_router(players_router, tags=["Players"])
+app.include_router(matches_router, tags=["Matches"])
+app.include_router(countries_leagues_router, tags=["Countries & Leagues"])
 
 @app.on_event("startup")
 async def startup_event():
