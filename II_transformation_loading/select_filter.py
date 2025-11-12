@@ -23,8 +23,8 @@ class SelectFilter:
                       "away_player_9", "away_player_10", "away_player_11",
                       "B365H", "B365D", "B365A", "BWH", "BWD", "IWH", "IWD", "IWA",
                       "LBH", "LBD", "LBA", "PSH", "PSD", "PSA", "WHH", "WHD", "WHA", "GBA", "GBD", "GBH",
-                      "SJH", "SJD", "SJA", "VCA", "VCD", "VCH", "BSD", "BSA", "BSH", "BWA", "SJH"
-                      "cross", "possession"
+                      "SJH", "SJD", "SJA", "VCA", "VCD", "VCH", "BSD", "BSA", "BSH", "BWA", "SJH",
+                      "cross", "possession", "corner", "goal", "card", "shoton", "shotoff", "foulcommit"
                       ],
             "Player": [],
             "Player_Attributes": ["gk_diving", "gk_handling", "gk_kicking", "gk_positioning",

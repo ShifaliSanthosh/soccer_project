@@ -16,4 +16,4 @@ Thumbs.db
 *.cql
 
 # exceeding logs
-neo4j_load.log
+*.log
