@@ -1,12 +1,12 @@
 from fastapi import APIRouter, HTTPException
 from typing import List
-from ..models import DynamicNode
+from ..models import DynamicNode, SummaryResponse
 from ..dependencies import db, get_logger_for
 
 logger = get_logger_for("summary_route")
 router = APIRouter()
 
-@router.get("/summary", response_model=List[DynamicNode])
+@router.get("/summary", response_model=List[SummaryResponse])
 def get_summary():
     logger.info("Fetching database summary...")
     data = db.get_summary()

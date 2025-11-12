@@ -30,7 +30,10 @@ class Neo4jConnector:
                 return []
 
     def get_summary(self):
-        return self.run_query("summary")
+        result = self.run_query("summary")
+        if not result:
+            return None
+        return [record["team_summary"] for record in result]
 
     def get_all_teams(self, page: int = 1, page_size: int = 10):
         skip = (page -1) * page_size

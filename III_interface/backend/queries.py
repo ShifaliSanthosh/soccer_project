@@ -1,5 +1,15 @@
 QUERIES = {
-    "summary": "MATCH (n) RETURN labels(n) AS labels, count(n) AS count",
+    "summary": """MATCH (t:Team)
+    OPTIONAL MATCH (t)-[:PLAYED_HOME|PLAYED_AWAY]->(m:Match)
+    OPTIONAL MATCH (m)-[:PART_OF]->(l:League)
+    WITH t, count(DISTINCT m) AS matches_played, collect(DISTINCT l.Name) AS leagues
+    RETURN {
+        team_name: t.`Team Long Name`,
+        team_short_name: t.`Team Short Name`,
+        matches_played: matches_played,
+        leagues: leagues
+    } AS team_summary
+    ORDER BY matches_played DESC""",
 
     "all_teams": "MATCH (t:Team) RETURN t SKIP $skip LIMIT $limit",
     "team_by_api_id": """MATCH(t: Team {`Team API ID`: $team_api_id})
