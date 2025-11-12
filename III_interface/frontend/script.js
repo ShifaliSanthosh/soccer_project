@@ -102,95 +102,179 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function addPaginationControls(endpoint, title, dataLength) {
-        const paginationDiv = document.createElement("div");
-        paginationDiv.className = "pagination";
+    const paginationDiv = document.createElement("div");
+    paginationDiv.className = "pagination";
 
-        const prevBtn = document.createElement("button");
-        prevBtn.textContent = "Previous";
-        prevBtn.disabled = currentPage === 1;
-        prevBtn.onclick = () => {
-            if (currentPage > 1) {
-                currentPage--;
-                loadTable(endpoint, title);
-            }
-        };
-
-        const nextBtn = document.createElement("button");
-        nextBtn.textContent = "Next";
-
-        if ((totalItems && currentPage * pageSize >= totalItems) || dataLength < pageSize) {
-            nextBtn.disabled = true;
-        }
-
-        nextBtn.onclick = () => {
-            currentPage++;
+    const prevBtn = document.createElement("button");
+    prevBtn.textContent = "Previous";
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.onclick = () => {
+        if (currentPage > 1) {
+            currentPage--;
             loadTable(endpoint, title);
-        };
+        }
+    };
 
-        paginationDiv.appendChild(prevBtn);
-        paginationDiv.appendChild(nextBtn);
-        return paginationDiv;
+    const nextBtn = document.createElement("button");
+    nextBtn.textContent = "Next";
+
+    if ((totalItems && currentPage * pageSize >= totalItems) || dataLength < pageSize) {
+        nextBtn.disabled = true;
     }
 
-    async function loadTable(endpoint, title) {
-        grid.innerHTML = ""; // clear previous content
-        const data = await fetchData(endpoint);
-        if (!data || data.length === 0) {
-            grid.innerHTML = `<p>No ${title.toLowerCase()} data available.</p>`;
-            return;
-        }
+    nextBtn.onclick = () => {
+        currentPage++;
+        loadTable(endpoint, title);
+    };
 
-        content.querySelector(".page-title").textContent = title;
+    paginationDiv.appendChild(prevBtn);
+    paginationDiv.appendChild(nextBtn);
+    return paginationDiv;
+}
 
-        const table = document.createElement("table");
-        table.className = "data-table";
+async function loadTable(endpoint, title) {
+    grid.innerHTML = "";
+    const data = await fetchData(endpoint);
+    if (!data || data.length === 0) {
+        grid.innerHTML = `<p>No ${title.toLowerCase()} data available.</p>`;
+        return;
+    }
 
-        const firstItem = data[0];
-        const flattenedFirst = flattenObject(firstItem);
-        const headers = Object.keys(flattenedFirst);
+    content.querySelector(".page-title").textContent = title;
 
-        const thead = document.createElement("thead");
-        const headerRow = document.createElement("tr");
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-wrapper";
+
+    const searchWrapper = document.createElement("div");
+    searchWrapper.className = "search-bar";
+
+    const searchInput = document.createElement("input");
+    searchInput.type = "text";
+    searchInput.placeholder = `Search ${title}...`;
+
+    const searchBtn = document.createElement("button");
+    searchBtn.textContent = "Search";
+
+    searchWrapper.appendChild(searchInput);
+    searchWrapper.appendChild(searchBtn);
+    wrapper.appendChild(searchWrapper);
+
+    const table = document.createElement("table");
+    table.className = "data-table";
+
+    const firstItem = data[0];
+    const flattenedFirst = flattenObject(firstItem);
+    const headers = Object.keys(flattenedFirst);
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        headerRow.appendChild(th);
+    });
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    data.forEach(item => {
+        const flattened = flattenObject(item);
+        const tr = document.createElement("tr");
         headers.forEach(h => {
-            const th = document.createElement("th");
-            th.textContent = h;
-            headerRow.appendChild(th);
+            const td = document.createElement("td");
+            const value = flattened[h];
+            td.textContent = Array.isArray(value) ? value.join(", ") : value;
+            tr.appendChild(td);
         });
-        thead.appendChild(headerRow);
-        table.appendChild(thead);
+        tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
 
-        const tbody = document.createElement("tbody");
-        data.forEach(item => {
-            const flattened = flattenObject(item);
-            const tr = document.createElement("tr");
-            headers.forEach(h => {
-                const td = document.createElement("td");
-                const value = flattened[h];
-                td.textContent = Array.isArray(value) ? value.join(", ") : value;
-                tr.appendChild(td);
-            });
-            tbody.appendChild(tr);
-        });
-        table.appendChild(tbody);
+    wrapper.appendChild(table);
+    wrapper.appendChild(addPaginationControls(endpoint, title, data.length));
+    grid.appendChild(wrapper);
 
-        const wrapper = document.createElement("div");
-        wrapper.className = "table-wrapper";
-        wrapper.appendChild(table);
-        wrapper.appendChild(addPaginationControls(endpoint, title, data.length));
+    searchBtn.onclick = async () => {
+        const query = searchInput.value.trim();
+        if (!query) return alert("Please enter a search term");
 
-        grid.appendChild(wrapper);
-    }
+        grid.innerHTML = "<p>Loading details...</p>";
 
-    function flattenObject(obj, parentKey = "", result = {}) {
-        for (let key in obj) {
-            if (typeof obj[key] === "object" && !Array.isArray(obj[key])) {
-                flattenObject(obj[key], parentKey ? `${parentKey}.${key}` : key, result);
-            } else {
-                result[parentKey ? `${parentKey}.${key}` : key] = obj[key];
-            }
+        const details = await fetchSearchDetails(endpoint, query);
+        grid.innerHTML = "";
+        showSearchResult(details, endpoint, title);
+    };
+}
+
+async function fetchSearchDetails(endpoint, query) {
+    try {
+        let url = "";
+
+        if (endpoint === "players") {
+            url = `${API_BASE}players/${encodeURIComponent(query)}?player_name=${encodeURIComponent(query)}`;
+        } else if (endpoint === "teams") {
+            url = `${API_BASE}teams/${encodeURIComponent(query)}?team_api_id=${encodeURIComponent(query)}`;
+        } else if (endpoint === "matches") {
+            url = `${API_BASE}matches/${encodeURIComponent(query)}?match_id=${encodeURIComponent(query)}`;
+        } else {
+            url = `${API_BASE}${endpoint}/search?name=${encodeURIComponent(query)}`;
         }
-        return result;
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Error: ${res.status}`);
+        return await res.json();
+    } catch (err) {
+        console.error("Search failed:", err.message);
+        return null;
+    }
+}
+
+function showSearchResult(details, endpoint, title) {
+    const resultBox = document.createElement("div");
+    resultBox.className = "box";
+
+    if (!details) {
+        resultBox.innerHTML = "<p>No details found.</p>";
+    } else {
+        let html = "<h3>Details</h3>";
+        html += formatObject(details);
+        resultBox.innerHTML = html;
     }
 
+    const backBtn = document.createElement("button");
+    backBtn.textContent = "Back to Table";
+    backBtn.className = "back-btn";
+    backBtn.onclick = () => {
+        loadTable(endpoint, title);
+    };
+
+    grid.appendChild(resultBox);
+    grid.appendChild(backBtn);
+}
+
+function formatObject(obj) {
+    let html = "<ul style='text-align:left;'>";
+    for (let key in obj) {
+        const value = obj[key];
+        if (typeof value === "object" && value !== null) {
+            html += `<li><strong>${key}:</strong> ${formatObject(value)}</li>`;
+        } else {
+            html += `<li><strong>${key}:</strong> ${value}</li>`;
+        }
+    }
+    html += "</ul>";
+    return html;
+}
+
+function flattenObject(obj, parentKey = "", result = {}) {
+    for (let key in obj) {
+        if (typeof obj[key] === "object" && !Array.isArray(obj[key])) {
+            flattenObject(obj[key], parentKey ? `${parentKey}.${key}` : key, result);
+        } else {
+            result[parentKey ? `${parentKey}.${key}` : key] = obj[key];
+        }
+    }
+    return result;
+}
     loadSection("home");
 });
