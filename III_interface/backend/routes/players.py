@@ -17,7 +17,7 @@ def get_all_players(page: int = 1, page_size: int = 10):
         raise HTTPException(status_code=404, detail="No players found")
     return data
 
-@router.get("/players/{Name}", response_model=PlayerResponse)
+@router.get("/players/{player_name}", response_model=PlayerResponse)
 def get_player_by_name(player_name: str):
     if not player_name.strip():
         raise HTTPException(status_code=400, detail="Player name cannot be empty")

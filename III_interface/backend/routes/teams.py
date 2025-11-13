@@ -16,7 +16,7 @@ def get_all_teams(page: int = 1, page_size: int = 10):
         raise HTTPException(status_code=404, detail="No teams found")
     return data
 
-@router.get("/teams/{ID}", response_model=TeamResponse)
+@router.get("/teams/{team_api_id}", response_model=TeamResponse)
 def get_team_by_id(team_api_id: int):
     if team_api_id <= 0:
         raise HTTPException(status_code=400, detail="Invalid team_api_id")

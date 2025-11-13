@@ -1,0 +1,19 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "result": {
+        "type": "object",
+        "properties": {
+          "away_team_name": { "type": "string" },
+          "home_team_name": { "type": "string" },
+          "match_date": { "type": "string", "format": "date" },
+          "match_id": { "type": "integer" }
+        },
+        "required": ["away_team_name", "home_team_name", "match_date", "match_id"]
+      }
+    },
+    "required": ["result"]
+  }
+}

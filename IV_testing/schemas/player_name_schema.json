@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "player": { "type": "object" },
+    "player_attributes": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "required": ["player", "player_attributes"]
+}

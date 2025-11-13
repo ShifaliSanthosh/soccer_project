@@ -1,0 +1,16 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "team_name": { "type": "string" },
+      "team_short_name": { "type": "string" },
+      "matches_played": { "type": "integer" },
+      "leagues": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+    "required": ["team_name", "team_short_name", "matches_played", "leagues"]
+  }
+}

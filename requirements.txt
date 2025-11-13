@@ -5,3 +5,7 @@ neo4j~=6.0.2
 fastapi~=0.121.1
 uvicorn
 pydantic~=2.12.4
+pytest
+pytest-asyncio
+httpx
+jsonschema

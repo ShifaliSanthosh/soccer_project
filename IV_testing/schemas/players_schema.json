@@ -1,0 +1,32 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "p": {
+        "type": "object",
+        "properties": {
+          "Player API ID": { "type": "integer" },
+          "Player FIFA API ID": { "type": "integer" },
+          "Birthday": { "type": "string", "format": "date" },
+          "Height": { "type": "number" },
+          "ID": { "type": "integer" },
+          "Age": { "type": "integer" },
+          "Weight": { "type": "number" },
+          "Player Name": { "type": "string" }
+        },
+        "required": [
+          "Player API ID",
+          "Player FIFA API ID",
+          "Birthday",
+          "Height",
+          "ID",
+          "Age",
+          "Weight",
+          "Player Name"
+        ]
+      }
+    },
+    "required": ["p"]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "m": {
+        "type": "object",
+        "properties": {
+          "Match Score": { "type": "string" },
+          "Away Team API ID": { "type": "integer" },
+          "Match API ID": { "type": "integer" },
+          "Stage": { "type": "integer" },
+          "League ID": { "type": "integer" },
+          "ID": { "type": "integer" },
+          "Home Team Goal": { "type": "integer" },
+          "Season": { "type": "string" },
+          "Country ID": { "type": "integer" },
+          "Date": { "type": "string", "format": "date" },
+          "Away Team Goal": { "type": "integer" },
+          "Home Team API ID": { "type": "integer" }
+        },
+        "required": [
+          "Match Score",
+          "Away Team API ID",
+          "Match API ID",
+          "Stage",
+          "League ID",
+          "ID",
+          "Home Team Goal",
+          "Season",
+          "Country ID",
+          "Date",
+          "Away Team Goal",
+          "Home Team API ID"
+        ]
+      }
+    },
+    "required": ["m"]
+  }
+}

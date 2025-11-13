@@ -1,0 +1,28 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "t": {
+        "type": "object",
+        "properties": {
+          "Team Name": { "type": "string" },
+          "Team API ID": { "type": "integer" },
+          "ID": { "type": "integer" },
+          "Team Short Name": { "type": "string" },
+          "Team FIFA API ID": { "type": "integer" },
+          "Team Long Name": { "type": "string" }
+        },
+        "required": [
+          "Team Name",
+          "Team API ID",
+          "ID",
+          "Team Short Name",
+          "Team FIFA API ID",
+          "Team Long Name"
+        ]
+      }
+    },
+    "required": ["t"]
+  }
+}

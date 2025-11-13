@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "team": { "type": "object" },
+    "team_attributes": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "required": ["team", "team_attributes"]
+}

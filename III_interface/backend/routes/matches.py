@@ -16,7 +16,7 @@ def get_all_matches(page: int = 1, page_size: int = 10):
         raise HTTPException(status_code=404, detail="No Matches found")
     return data
 
-@router.get("/matches/{ID}")
+@router.get("/matches/{match_id}")
 def get_match_with_team_names(match_id: int):
     if match_id <= 0:
         raise HTTPException(status_code=400, detail="Invalid match_id")

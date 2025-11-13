@@ -1,0 +1,12 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string" },
+      "country": { "type": "string" },
+      "league": { "type": "string" }
+    },
+    "required": ["id", "country", "league"]
+  }
+}
