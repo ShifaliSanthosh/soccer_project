@@ -8,6 +8,8 @@ router = APIRouter()
 
 @router.get("/teams", response_model=List[DynamicNode])
 def get_all_teams(page: int = 1, page_size: int = 10):
+    if page < 1 or page_size < 1 or page_size > 10:
+        raise HTTPException(status_code=400, detail="Invalid pagination parameters")
     logger.info(f"Get all Teams page ={page}")
     data = db.get_all_teams(page, page_size)
     if not data:
@@ -16,6 +18,8 @@ def get_all_teams(page: int = 1, page_size: int = 10):
 
 @router.get("/teams/{ID}", response_model=TeamResponse)
 def get_team_by_id(team_api_id: int):
+    if team_api_id <= 0:
+        raise HTTPException(status_code=400, detail="Invalid team_api_id")
     logger.info(f"Get Team {team_api_id}")
     data = db.get_team_by_id(team_api_id)
     if not data:

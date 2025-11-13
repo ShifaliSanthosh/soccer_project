@@ -10,6 +10,8 @@ router = APIRouter()
 def get_summary():
     logger.info("Fetching database summary...")
     data = db.get_summary()
+    if data is None:
+        raise HTTPException(status_code=400, detail="Invalid request or data source error")
     if not data:
         logger.warning("No data found.")
         raise HTTPException(status_code=404, detail="No data found.")

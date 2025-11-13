@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
         link.addEventListener("click", (e) => {
             e.preventDefault();
             const section = link.dataset.section;
-            currentPage = 1; // reset pagination when switching sections
+            currentPage = 1;
             loadSection(section);
         });
     });
