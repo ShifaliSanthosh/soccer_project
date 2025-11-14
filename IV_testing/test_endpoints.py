@@ -87,3 +87,47 @@ async def test_get_countries_with_leagues():
         response = await ac.get("/countries-leagues")
     assert response.status_code == 200
     validate(instance=response.json(), schema=COUNTRIES_SCHEMA)
+
+# Negative and Edge Cases
+
+@pytest.mark.asyncio
+async def test_get_team_by_id_invalid_type():
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        response = await ac.get("/teams/abc")
+    assert response.status_code == 422
+
+@pytest.mark.asyncio
+async def test_get_team_by_id_negative():
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        response = await ac.get("/teams/-5")
+    assert response.status_code == 400
+
+@pytest.mark.asyncio
+async def test_get_all_teams_invalid_pagination():
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        response = await ac.get("/teams?page=-1&page_size=200")
+    assert response.status_code == 400
+
+@pytest.mark.asyncio
+async def test_get_player_by_empty_name():
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        response = await ac.get("/players/ ")  # empty name
+    assert response.status_code == 400
+
+@pytest.mark.asyncio
+async def test_get_all_players_invalid_pagination():
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        response = await ac.get("/players?page=0&page_size=-10")
+    assert response.status_code == 400
+
+@pytest.mark.asyncio
+async def test_get_match_by_nonexistent_id():
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        response = await ac.get("/matches/999999")
+    assert response.status_code == 404
+
+@pytest.mark.asyncio
+async def test_get_all_matches_invalid_pagination():
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        response = await ac.get("/matches?page=-5&page_size=500")
+    assert response.status_code == 400
