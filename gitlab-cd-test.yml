@@ -1,0 +1,10 @@
+stages:
+  - test
+
+test:
+  image: python:3.10
+  stage: test
+  before_script:
+    - pip install -r requirements.txt
+  script:
+    - pytest IV_testing/test_endpoints.py --disable-warnings -v
