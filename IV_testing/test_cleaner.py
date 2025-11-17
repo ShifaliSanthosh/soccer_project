@@ -4,10 +4,18 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import pandas as pd
 from datetime import date
 from II_transformation_loading.cleaner import DataCleaner
+import logging
 
 class DummyLogger:
-    def info(self, msg): pass
-    def error(self, msg): pass
+    def __init__(self):
+        self.logger = logging.getLogger("DummyLogger")
+        logging.basicConfig(level=logging.INFO)
+
+    def info(self, msg):
+        self.logger.info(msg)
+
+    def error(self, msg):
+        self.logger.error(msg)
 
 def test_clean_data_basic():
     logger = DummyLogger()
