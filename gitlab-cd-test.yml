@@ -11,7 +11,11 @@ test:
   image: python:3.11
   script:
     - pip install -r requirements.txt
-    - pytest --maxfail=1 --disable-warnings -q
+    - pip install pytest pytest-cov
+    - pytest --cov=. --cov-report=xml
+  artifacts:
+    paths:
+      - coverage.xml
 
 sonar:
   image: sonarsource/sonar-scanner-cli:latest
@@ -20,6 +24,9 @@ sonar:
       -Dsonar.projectKey=$SONAR_PROJECT_KEY \
       -Dsonar.sources=. \
       -Dsonar.host.url=$SONAR_HOST_URL \
-      -Dsonar.login=$SONAR_TOKEN
+      -Dsonar.login=$SONAR_TOKEN \
+      -Dsonar.python.coverage.reportPaths=coverage.xml
+  dependencies:
+    - test
   only:
     - main
