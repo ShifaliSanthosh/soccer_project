@@ -2,5 +2,5 @@ projectKey=shifali.santhosh_shifali-mainproject_18a0e8a4-a9d1-467d-a4a6-f3e9360a
 serverUrl=http://localhost:9100
 serverVersion=25.11.0.114957
 dashboardUrl=http://localhost:9100/dashboard?id=shifali.santhosh_shifali-mainproject_18a0e8a4-a9d1-467d-a4a6-f3e9360ac373
-ceTaskId=52b854a7-0435-4e31-b540-eb8e609a372f
-ceTaskUrl=http://localhost:9100/api/ce/task?id=52b854a7-0435-4e31-b540-eb8e609a372f
+ceTaskId=f1eaf171-4a5d-4f64-b95e-986e22881561
+ceTaskUrl=http://localhost:9100/api/ce/task?id=f1eaf171-4a5d-4f64-b95e-986e22881561
