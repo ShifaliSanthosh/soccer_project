@@ -2,6 +2,10 @@ stages:
   - build
   - test
 
+<<<<<<< HEAD
+=======
+# Build stage: install dependencies
+>>>>>>> 495834078c4a72ee98291be779d0a263213121f1
 build:
   stage: build
   image: python:3.11
@@ -13,6 +17,10 @@ build:
       - .venv/
     expire_in: 1h
 
+<<<<<<< HEAD
+=======
+# Test stage: run pytest with coverage
+>>>>>>> 495834078c4a72ee98291be779d0a263213121f1
 test:
   stage: test
   image: python:3.11
