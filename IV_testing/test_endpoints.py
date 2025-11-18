@@ -1,133 +1,136 @@
 import sys, os
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
+import json
 import pytest
 from httpx import AsyncClient, ASGITransport
 from jsonschema import validate
-import json
 from III_interface.backend.main import app
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 transport = ASGITransport(app=app)
 
-with open("IV_testing/schemas/summary_schema.json") as f:
-    SUMMARY_SCHEMA = json.load(f)
-with open("IV_testing/schemas/teams_schema.json") as f:
-    TEAMS_LIST_SCHEMA = json.load(f)
-with open("IV_testing/schemas/team_id_schema.json") as f:
-    TEAM_SCHEMA = json.load(f)
-with open("IV_testing/schemas/players_schema.json") as f:
-    PLAYERS_LIST_SCHEMA = json.load(f)
-with open("IV_testing/schemas/player_name_schema.json") as f:
-    PLAYER_SCHEMA = json.load(f)
-with open("IV_testing/schemas/matches_schema.json") as f:
-    MATCHES_LIST_SCHEMA = json.load(f)
-with open("IV_testing/schemas/match_id_schema.json") as f:
-    MATCH_SCHEMA = json.load(f)
-with open("IV_testing/schemas/countries_schema.json") as f:
-    COUNTRIES_SCHEMA = json.load(f)
+BASE_URL = "https://test"
+
+def load_schema(schema_name: str):
+    schema_path = os.path.join("IV_testing", "schemas", schema_name)
+    with open(schema_path) as f:
+        return json.load(f)
+
+SCHEMAS = {
+    "summary": load_schema("summary_schema.json"),
+    "teams_list": load_schema("teams_schema.json"),
+    "team": load_schema("team_id_schema.json"),
+    "players_list": load_schema("players_schema.json"),
+    "player": load_schema("player_name_schema.json"),
+    "matches_list": load_schema("matches_schema.json"),
+    "match": load_schema("match_id_schema.json"),
+    "countries": load_schema("countries_schema.json"),
+}
+
+async def get_and_validate(endpoint: str, expected_status: int, schema_key: str = None):
+    async with AsyncClient(transport=transport, base_url=BASE_URL) as ac:
+        response = await ac.get(endpoint)
+    assert response.status_code == expected_status
+    if schema_key:
+        validate(instance=response.json(), schema=SCHEMAS[schema_key])
+    return response
 
 @pytest.mark.asyncio
 async def test_summary_endpoint():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/summary")
-    assert response.status_code == 200
-    validate(instance=response.json(), schema=SUMMARY_SCHEMA)
+    await get_and_validate("/summary", 200, "summary")
 
 @pytest.mark.asyncio
 async def test_get_all_teams():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/teams?page=1&page_size=5")
-    assert response.status_code == 200
-    validate(instance=response.json(), schema=TEAMS_LIST_SCHEMA)
+    await get_and_validate("/teams?page=1&page_size=5", 200, "teams_list")
 
 @pytest.mark.asyncio
 async def test_get_team_by_id_valid():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/teams/9999")
-    assert response.status_code == 200
-    validate(instance=response.json(), schema=TEAM_SCHEMA)
+    await get_and_validate("/teams/9999", 200, "team")
 
 @pytest.mark.asyncio
 async def test_get_team_by_id_invalid():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/teams/abc")
-    assert response.status_code == 422
+    await get_and_validate("/teams/abc", 422)
 
 @pytest.mark.asyncio
 async def test_get_all_players():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/players?page=1&page_size=5")
-    assert response.status_code == 200
-    validate(instance=response.json(), schema=PLAYERS_LIST_SCHEMA)
+    await get_and_validate("/players?page=1&page_size=5", 200, "players_list")
 
 @pytest.mark.asyncio
 async def test_get_player_by_name_valid():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/players/Aaron Appindangoye")
-    assert response.status_code == 200
-    validate(instance=response.json(), schema=PLAYER_SCHEMA)
+    await get_and_validate("/players/Aaron Appindangoye", 200, "player")
 
 @pytest.mark.asyncio
 async def test_get_all_matches():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/matches?page=1&page_size=5")
-    assert response.status_code == 200
-    validate(instance=response.json(), schema=MATCHES_LIST_SCHEMA)
+    await get_and_validate("/matches?page=1&page_size=5", 200, "matches_list")
 
 @pytest.mark.asyncio
 async def test_get_match_by_id_valid():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/matches/1")
-    assert response.status_code == 200
-    validate(instance=response.json(), schema=MATCH_SCHEMA)
+    await get_and_validate("/matches/1", 200, "match")
 
 @pytest.mark.asyncio
 async def test_get_countries_with_leagues():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/countries-leagues")
-    assert response.status_code == 200
-    validate(instance=response.json(), schema=COUNTRIES_SCHEMA)
-
-# Negative and Edge Cases
-
-@pytest.mark.asyncio
-async def test_get_team_by_id_invalid_type():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/teams/abc")
-    assert response.status_code == 422
+    await get_and_validate("/countries-leagues", 200, "countries")
 
 @pytest.mark.asyncio
 async def test_get_team_by_id_negative():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/teams/-5")
-    assert response.status_code == 400
+    await get_and_validate("/teams/-5", 400)
 
 @pytest.mark.asyncio
 async def test_get_all_teams_invalid_pagination():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/teams?page=-1&page_size=200")
-    assert response.status_code == 400
+    await get_and_validate("/teams?page=-1&page_size=200", 400)
 
 @pytest.mark.asyncio
 async def test_get_player_by_empty_name():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/players/ ")  # empty name
-    assert response.status_code == 400
+    await get_and_validate("/players/ ", 400)
 
 @pytest.mark.asyncio
 async def test_get_all_players_invalid_pagination():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/players?page=0&page_size=-10")
-    assert response.status_code == 400
+    await get_and_validate("/players?page=0&page_size=-10", 400)
 
 @pytest.mark.asyncio
 async def test_get_match_by_nonexistent_id():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/matches/999999")
-    assert response.status_code == 404
+    await get_and_validate("/matches/999999", 404)
 
 @pytest.mark.asyncio
 async def test_get_all_matches_invalid_pagination():
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/matches?page=-5&page_size=500")
-    assert response.status_code == 400
+    await get_and_validate("/matches?page=-5&page_size=500", 400)
+
+@pytest.mark.asyncio
+async def test_get_player_by_nonexistent_id():
+    await get_and_validate("/players/999999", 404)
+
+@pytest.mark.asyncio
+async def test_get_teams_by_nonexistent_id():
+    await get_and_validate("/teams/999999", 404)
+
+@pytest.mark.asyncio
+async def test_get_match_by_id_negative():
+    await get_and_validate("/matches/-5", 400)
+
+@pytest.mark.asyncio
+async def test_get_all_matches_empty():
+    await get_and_validate("/matches?page=9999&page_size=10", 404)
+
+@pytest.mark.asyncio
+async def test_get_all_teams_empty():
+    await get_and_validate("/teams?page=9999&page_size=10", 404)
+
+@pytest.mark.asyncio
+async def test_get_all_players_empty():
+    await get_and_validate("/players?page=9999&page_size=10", 404)
+
+@pytest.mark.asyncio
+async def test_get_countries_invalid_source():
+    await get_and_validate("/countries-leagues?force_error=true", 400)
+
+@pytest.mark.asyncio
+async def test_get_countries_no_data():
+    await get_and_validate("/countries-leagues?force_empty=true", 404)
+
+@pytest.mark.asyncio
+async def test_get_summary_invalid_source():
+    await get_and_validate("/summary?force_error=true", 400)  # Simulate None data
+
+@pytest.mark.asyncio
+async def test_get_summary_no_data():
+    await get_and_validate("/summary?force_empty=true", 404)  # Simulate empty data
