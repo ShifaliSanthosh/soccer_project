@@ -1,7 +1,6 @@
 import pandas as pd
 import os
 
-
 def generate_queries(logger):
     try:
         folders = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "cleaned"))
@@ -21,10 +20,8 @@ def generate_queries(logger):
     except Exception as e:
         logger.error(f"Error generating queries: {e}")
 
-# read through the files in cleaned data folder
 def _get_node_name(filename):
     return os.path.splitext(filename)[0].replace(" cleaned", "").replace(" ", "").replace("_", "")
-
 
 def _read_csv(filepath, logger):
     try:
@@ -32,7 +29,6 @@ def _read_csv(filepath, logger):
     except Exception as e:
         logger.error(f"Error reading file {filepath}: {e}")
         return None
-
 
 def _generate_node_queries(df, named, logger):
     queries = []
@@ -62,7 +58,6 @@ def _dict_to_cypher_map(d):
         return str(v)
 
     return '{' + ', '.join(f'{format_key(k)}: {format_value(v)}' for k, v in d.items()) + '}'
-
 
 def _relationship_queries():
     return [
@@ -107,9 +102,7 @@ def _relationship_queries():
         WHERE t.`Team API ID` = ta.`Team API ID`
         MERGE (t)-[:HAS_TEAM_ATTRIBUTES]->(ta);
         """
-
     ]
-
 
 def _write_queries_to_file(output_file, queries):
     with open(output_file, 'w', encoding='utf-8') as f:

@@ -1,12 +1,16 @@
 from neo4j import GraphDatabase
 import os
 from utils.logger import get_logger
+from dotenv import load_dotenv
+
+load_dotenv()
 
 URL = "bolt://localhost:7687"
-USERNAME = "neo4j"
-PASSWORD = "admin1234"
+USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
+PASSWORD = os.getenv("NEO4J_PASSWORD")
 
 def run_queries(file_path, logger):
+    global driver
     try:
         driver = GraphDatabase.driver(URL, auth=(USERNAME, PASSWORD))
 

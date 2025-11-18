@@ -1,0 +1,3 @@
+[run]
+omit =
+    III_interface/frontend/*

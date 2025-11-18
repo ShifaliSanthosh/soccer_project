@@ -17,3 +17,6 @@ Thumbs.db
 
 # exceeding logs
 *.log
+
+#Security
+.env
