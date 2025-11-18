@@ -9,14 +9,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const API_BASE = "http://127.0.0.1:8000/";
 
-    navLinks.forEach(link => {
-        link.addEventListener("click", (e) => {
-            e.preventDefault();
-            const section = link.dataset.section;
-            currentPage = 1;
-            loadSection(section);
-        });
+    for (const link of navLinks) {
+    link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const section = link.dataset.section;
+        currentPage = 1;
+        loadSection(section);
     });
+}
 
     async function loadSection(section) {
         grid.innerHTML = "";
@@ -69,19 +69,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
         content.querySelector(".page-title").textContent = "Dashboard Summary";
 
-        data.forEach(item => {
-            const box = document.createElement("div");
-            box.className = "box";
+        for (const item of data) {
+        const box = document.createElement("div");
+        box.className = "box";
 
-            const leaguesText = Array.isArray(item.leagues) ? item.leagues.join(", ") : item.leagues;
+        const leaguesText = Array.isArray(item.leagues) ? item.leagues.join(", ") : item.leagues;
 
-            box.innerHTML = `
-                <h3>${item.team_name} (${item.team_short_name})</h3>
-                <p>Matches Played: ${item.matches_played}</p>
-                <p>Leagues: ${leaguesText}</p>
-            `;
-            grid.appendChild(box);
-        });
+        box.innerHTML = `
+            <h3>${item.team_name} (${item.team_short_name})</h3>
+            <p>Matches Played: ${item.matches_played}</p>
+            <p>Leagues: ${leaguesText}</p>
+        `;
+        grid.appendChild(box);
+    }
     }
 
     async function loadCountriesLeagues() {
@@ -93,12 +93,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         content.querySelector(".page-title").textContent = "Countries & Leagues";
 
-        data.forEach(item => {
+        for (const item of data) {
             const box = document.createElement("div");
             box.className = "box";
             box.innerHTML = `<h3>${item.country}</h3><p>League: ${item.league}</p>`;
             grid.appendChild(box);
-        });
+        }
     }
 
     function addPaginationControls(endpoint, title, dataLength) {
@@ -168,26 +168,28 @@ async function loadTable(endpoint, title) {
 
     const thead = document.createElement("thead");
     const headerRow = document.createElement("tr");
-    headers.forEach(h => {
+
+    for (const h of headers) {
         const th = document.createElement("th");
         th.textContent = h;
         headerRow.appendChild(th);
-    });
+    }
     thead.appendChild(headerRow);
     table.appendChild(thead);
 
     const tbody = document.createElement("tbody");
-    data.forEach(item => {
+
+    for (const item of data) {
         const flattened = flattenObject(item);
         const tr = document.createElement("tr");
-        headers.forEach(h => {
+        for (const h of headers) {
             const td = document.createElement("td");
             const value = flattened[h];
             td.textContent = Array.isArray(value) ? value.join(", ") : value;
             tr.appendChild(td);
-        });
+        }
         tbody.appendChild(tr);
-    });
+    }
     table.appendChild(tbody);
 
     wrapper.appendChild(table);
@@ -233,12 +235,12 @@ function showSearchResult(details, endpoint, title) {
     const resultBox = document.createElement("div");
     resultBox.className = "box";
 
-    if (!details) {
-        resultBox.innerHTML = "<p>No details found.</p>";
-    } else {
+    if (details) {
         let html = "<h3>Details</h3>";
         html += formatObject(details);
         resultBox.innerHTML = html;
+    } else {
+        resultBox.innerHTML = "<p>No details found.</p>";
     }
 
     const backBtn = document.createElement("button");
