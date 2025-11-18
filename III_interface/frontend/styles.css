@@ -38,7 +38,7 @@ nav a {
 
 nav a:hover {
     background-color: #62a4f4;
-    color: #30517a;
+    color: #213854;
 }
 
 #content {
@@ -151,7 +151,7 @@ nav a:hover {
 .pagination button {
     padding: 8px 16px;
     background-color: #518de9;
-    color: #fff;
+    color: #201B36;
     border: none;
     border-radius: 6px;
     cursor: pointer;
@@ -173,7 +173,7 @@ nav a:hover {
     margin: 20px auto;
     padding: 10px 16px;
     background-color: #518de9;
-    color: #fff;
+    color: #201F2E;
     border: none;
     border-radius: 6px;
     cursor: pointer;
