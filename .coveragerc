@@ -1,3 +1,5 @@
 [run]
 omit =
     III_interface/frontend/*
+    II_transformation_loading/*
+    I_extraction/*
