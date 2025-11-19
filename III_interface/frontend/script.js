@@ -115,6 +115,5 @@ async function loadTable(endpoint, title) {
     wrapper.appendChild(table);
     grid.appendChild(wrapper);
 }
-
     loadSection("home");
 });
