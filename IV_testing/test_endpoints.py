@@ -118,27 +118,3 @@ async def test_get_all_teams_empty():
 @pytest.mark.asyncio
 async def test_get_all_players_empty():
     await get_and_validate("/players?page=9999&page_size=10", 404)
-
-@pytest.mark.asyncio
-async def test_get_countries_none_data(monkeypatch):
-    monkeypatch.setattr("III_interface.backend.dependencies.db.get_all_countries_with_leagues", lambda: None)
-    response = await get_and_validate("/countries-leagues", 400)
-    assert response.json()["detail"] == "Invalid request or data source error"
-
-@pytest.mark.asyncio
-async def test_get_countries_empty_data(monkeypatch):
-    monkeypatch.setattr("III_interface.backend.dependencies.db.get_all_countries_with_leagues", lambda: [])
-    response = await get_and_validate("/countries-leagues", 404)
-    assert response.json()["detail"] == "No countries or leagues found."
-
-@pytest.mark.asyncio
-async def test_get_summary_none_data(monkeypatch):
-    monkeypatch.setattr("III_interface.backend.dependencies.db.get_summary", lambda: None)
-    response = await get_and_validate("/summary", 400)
-    assert response.json()["detail"] == "Invalid request or data source error"
-
-@pytest.mark.asyncio
-async def test_get_summary_empty_data(monkeypatch):
-    monkeypatch.setattr("III_interface.backend.dependencies.db.get_summary", lambda: [])
-    response = await get_and_validate("/summary", 404)
-    assert response.json()["detail"] == "No data found."

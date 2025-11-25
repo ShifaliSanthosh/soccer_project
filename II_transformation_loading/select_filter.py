@@ -34,7 +34,7 @@ class SelectFilter:
             "Team": [],
             "Team_Attributes": ["buildUpPlayDribblingClass","buildUpPlayPassingClass", "buildUpPlayPositioningClass",
                                 "buildUpPlaySpeedClass","chanceCreationShootingClass",
-                                "chanceCreationPassingClass", "chanceCreationPositioningClass",
+                                "chanceCreationPassingClass", "chanceCreationPositioningClass", "chanceCreationCrossingClass",
                                 "defenceTeamWidthClass", "defenceAggressionClass",
                                 "defenceDefenderLineClass", "defenceAggressionClass", "defencePressureClass",],
 

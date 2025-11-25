@@ -1,6 +1,7 @@
 import pandas as pd
 from datetime import date
 from II_transformation_loading.select_filter import SelectFilter
+import re
 
 PLAYER_API_ID = "Player API ID"
 DATE_COL = "Date"
@@ -13,8 +14,8 @@ class DataCleaner:
     def clean_data(self, df, table_name):
         try:
             df = self._select_and_filter_columns(df, table_name)
-            df = self._handle_nulls_and_duplicates(df)
             df = self._drop_rows_with_many_nulls(df)
+            df = self._handle_nulls_and_duplicates(df)
             df = self._format_dates(df)
             df = self._validate_goals(df)
             df = self._create_match_score(df)
@@ -22,6 +23,7 @@ class DataCleaner:
             df = self._filter_invalid_values(df)
             df = self._convert_weight(df)
             df = self._calculate_age(df)
+            df = self.split_pascal_case_columns(df)
             df = self._capitalize_names(df)
             df = self._merge_team_names(df)
             df = self._rename_columns(df)
@@ -98,19 +100,28 @@ class DataCleaner:
             df["age"] = date.today().year - df["birthday"].dt.year
         return df
 
-    # 13. capitalise the names
+    #13. space between joined words (pascal case)
+    def split_pascal_case_columns(self, df):
+        new_cols = []
+        for col in df.columns:
+            col = re.sub(r'(?<!^)([A-Z])', r' \1', col)
+            new_cols.append(col)
+        df.columns = new_cols
+        return df
+
+    # 14. capitalise the names
     def _capitalize_names(self, df):
         if "name" in df.columns:
             df["name"] = df["name"].str.title()
         return df
 
-    # 14. merging team long name and short name
+    # 15. merging team long name and short name
     def _merge_team_names(self, df):
         if {"team_long_name", "team_short_name"}.issubset(df.columns):
             df["Team Name"] = df["team_long_name"].fillna("").str.strip() + " (" + df["team_short_name"].fillna("").str.strip() + ")"
         return df
 
-    # 15. renaming the column names without underscore
+    # 16. renaming the column names without underscore
     def _rename_columns(self, df):
         df.columns = [col.replace("_", " ").title().replace("Id", "ID").replace("Api", "API").replace("Fifa", "FIFA")
                       for col in df.columns]

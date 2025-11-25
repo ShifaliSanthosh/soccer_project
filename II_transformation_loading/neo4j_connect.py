@@ -23,7 +23,7 @@ def run_queries(file_path, logger):
                     for idx, query in enumerate(queries, start=1):
                         query = query.strip()
                         if query:
-                            logger.info(f"Executing query {idx}/{len(queries)}: {query[:100]}...")  # Preview first 100 chars
+                            logger.info(f"Executing query {idx}/{len(queries)}: {query[:100]}...")
                             try:
                                 with session.begin_transaction() as tx:
                                     result = tx.run(query)

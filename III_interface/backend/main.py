@@ -28,7 +28,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include routers
 app.include_router(summary_router, tags=["Summary"])
 app.include_router(teams_router, tags=["Teams"])
 app.include_router(players_router, tags=["Players"])
