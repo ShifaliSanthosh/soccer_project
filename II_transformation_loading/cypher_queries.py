@@ -10,33 +10,33 @@ def generate_queries(logger):
         for filename in os.listdir(folders):
             if filename.endswith('.csv'):
                 filepath = os.path.join(folders, filename)
-                named = _get_node_name(filename)
-                df = _read_csv(filepath, logger)
+                named = get_node_name(filename)
+                df = read_csv(filepath, logger)
                 if df is not None:
-                    queries.extend(_generate_node_queries(df, named, logger))
+                    queries.extend(generate_node_queries(df, named, logger))
 
-        queries.extend(_relationship_queries())
-        _write_queries_to_file(output_file, queries)
+        queries.extend(relationship_queries())
+        write_queries_to_file(output_file, queries)
     except Exception as e:
         logger.error(f"Error generating queries: {e}")
 
-def _get_node_name(filename):
+def get_node_name(filename):
     return os.path.splitext(filename)[0].replace(" cleaned", "").replace(" ", "").replace("_", "")
 
-def _read_csv(filepath, logger):
+def read_csv(filepath, logger):
     try:
         return pd.read_csv(filepath)
     except Exception as e:
         logger.error(f"Error reading file {filepath}: {e}")
         return None
 
-def _generate_node_queries(df, named, logger):
+def generate_node_queries(df, named, logger):
     queries = []
     key = df.columns[0]
     for _, row in df.iterrows():
         try:
             props = {col: row[col] if pd.notna(row[col]) else "" for col in df.columns}
-            props_string = _dict_to_cypher_map(props)
+            props_string = dict_to_cypher_map(props)
             value = row[key]
             merge_value = f'"{value}"' if isinstance(value, str) else value
             query = f'MERGE (n:{named} {{{key}: {merge_value}}}) SET n += {props_string};'
@@ -45,8 +45,7 @@ def _generate_node_queries(df, named, logger):
             logger.error(f"Error generating query for row: {e}")
     return queries
 
-# a function to convert dictionary to Cypher map string
-def _dict_to_cypher_map(d):
+def dict_to_cypher_map(d):
     def format_key(k):
         return f"`{k}`" if not k.isidentifier() else k
 
@@ -59,7 +58,7 @@ def _dict_to_cypher_map(d):
 
     return '{' + ', '.join(f'{format_key(k)}: {format_value(v)}' for k, v in d.items()) + '}'
 
-def _relationship_queries():
+def relationship_queries():
     return [
         # country & league
         """
@@ -104,7 +103,7 @@ def _relationship_queries():
         """
     ]
 
-def _write_queries_to_file(output_file, queries):
+def write_queries_to_file(output_file, queries):
     with open(output_file, 'w', encoding='utf-8') as f:
         for q in queries:
             f.write(q.strip() + '\n')

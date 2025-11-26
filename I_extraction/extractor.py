@@ -24,8 +24,6 @@ class DataExtractor:
             cursor = self.conn.cursor()
             cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
             tables = [row[0] for row in cursor.fetchall()]
-            # use of for loop: to give output as strings and not as tuples (immutable)
-            # sqlite_master: each row has just one column -> table_name
             self.logger.info(f"Tables found: {len(tables)}")
             return tables
         except Exception as e:
