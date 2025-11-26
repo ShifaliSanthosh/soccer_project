@@ -34,7 +34,5 @@ This project is for the European Soccer database on [kaggle](https://www.kaggle.
 8. Connect SonarQube with login credentials: `pysonar --sonar-host-url=http://localhost:9100 --sonar-token= *** --sonar-project-key= *** --sonar-python-coverage-report-paths=coverage.xml`
 
 ## Future Improvements
-- Cleaning the data based on time range.
-- Optimising the load time for relationships & creation of nodes.
 - Implementing pagination and search functionality in UI.
 - More test cases on non-endpoints code.

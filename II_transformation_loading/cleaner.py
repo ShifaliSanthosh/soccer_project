@@ -49,7 +49,7 @@ class DataCleaner:
                 df[col] = df[col].fillna(0)
         return df
 
-    # 5. drop if more than one column is null
+    # 5. drop if more than three columns is null
     def drop_rows(self, df):
         return df.dropna(thresh=len(df.columns) - 3)
 
