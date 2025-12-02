@@ -14,7 +14,6 @@ class DataCleaner:
     def clean_data(self, df, table_name):
         try:
             df = self.select_filter_columns(df, table_name)
-            df = self.drop_rows(df)
             df = self.nulls_and_duplicates(df)
             df = self.format_dates(df)
             df = self.validate_goals(df)
@@ -48,10 +47,6 @@ class DataCleaner:
             elif pd.api.types.is_integer_dtype(df[col]):
                 df[col] = df[col].fillna(0)
         return df
-
-    # 5. drop if more than three columns is null
-    def drop_rows(self, df):
-        return df.dropna(thresh=len(df.columns) - 3)
 
     # 6. format dates, remove nulls, & remove future dates
     def format_dates(self, df):

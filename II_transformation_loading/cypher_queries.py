@@ -12,6 +12,8 @@ def generate_queries(logger):
                 filepath = os.path.join(folders, filename)
                 named = get_node_name(filename)
                 df = read_csv(filepath, logger)
+                if df is not None:
+                    queries.extend(generate_node_queries(df, named, logger))
         queries.extend(relationship_queries())
         write_queries_to_file(output_file, queries)
     except Exception as e:

@@ -1,17 +1,30 @@
 from neo4j import GraphDatabase
 from utils.logger import get_logger
 from .queries import QUERIES
+import os, yaml
+from dotenv import load_dotenv
+
+load_dotenv()
+
+def get_neo4j_config() -> str:
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    cfg_path = os.path.join(project_root, "config.yaml")
+    with open(cfg_path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)["neo4j"]["url"]
+
+URL= get_neo4j_config()
+USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
+PASSWORD = os.getenv("NEO4J_PASSWORD")
 
 logger = get_logger("neo4j_connect", log_file="neo4j_queries.log", log_dir="logs")
 
 class Neo4jConnector:
     def __init__(self):
-        self.driver = GraphDatabase.driver("bolt://localhost:7687", auth=("neo4j", "admin1234"))
-        logger.info("Neo4j driver initialized.")
+        self.driver = GraphDatabase.driver(URL, auth=(USERNAME, PASSWORD))
+        logger.info(f"Neo4j driver initialized for {URL}.")
 
     def close(self):
         self.driver.close()
-        logger.info("Neo4j driver closed.")
 
     def run_query(self, query_key, parameters= None):
         query = QUERIES.get(query_key)

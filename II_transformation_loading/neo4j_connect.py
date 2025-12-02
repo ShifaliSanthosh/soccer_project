@@ -1,10 +1,18 @@
 from neo4j import GraphDatabase
+from typing import cast, LiteralString
+import yaml
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
-URL = "bolt://localhost:7687"
+def get_neo4j_config():
+    with open(os.path.join(os.path.dirname(__file__), "..", "config.yaml"), "r") as f:
+        cfg = yaml.safe_load(f)
+    return cfg["neo4j"]["url"], cfg["neo4j"]["database"]
+
+
+URL, DATABASE = get_neo4j_config()
 USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
 PASSWORD = os.getenv("NEO4J_PASSWORD")
 
@@ -25,7 +33,7 @@ def run_queries(file_path, logger):
                             logger.info(f"Executing query {idx}/{len(queries)}: {query[:100]}...")
                             try:
                                 with session.begin_transaction() as tx:
-                                    result = tx.run(query)
+                                    result = tx.run(cast(LiteralString,query))
                                     summary = result.consume()
 
                                 logger.info(f"Query {idx} executed successfully.")
