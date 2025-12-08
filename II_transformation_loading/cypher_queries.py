@@ -5,9 +5,9 @@ import json
 
 KEY_MAP = {
     "Team": "Team API ID",
-    "TeamAttributes": "Team API ID",  # handled separately
+    "TeamAttributes": "Team API ID",
     "Player": "Player API ID",
-    "PlayerAttributes": "Player API ID",  # handled separately
+    "PlayerAttributes": "Player API ID",
     "League": "ID",
     "Country": "ID",
     "Match": "ID",

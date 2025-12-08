@@ -16,12 +16,18 @@ def get_all_matches(page: int = 1, page_size: int = 10):
         raise HTTPException(status_code=404, detail="No Matches found")
     return data
 
-@router.get("/matches/{match_id}")
-def get_match_with_team_names(match_id: int):
-    if match_id <= 0:
-        raise HTTPException(status_code=400, detail="Invalid match_id")
-    logger.info(f"Fetching Match details for ID={match_id}")
-    data = db.get_match_with_team_names(match_id)
-    if not data:
-        raise HTTPException(status_code=404, detail=f"No match found with ID {match_id}")
+
+@router.get("/matches/search", tags=["Matches"])
+def search_match_by_teams(
+    home_team: str = Query(..., min_length=1, description="Home team short name "),
+    away_team: str = Query(..., min_length=1, description="Away team short name ")
+):
+    ht = home_team.strip()
+    at = away_team.strip()
+    if not ht or not at:
+        raise HTTPException(status_code=400, detail="Both team names are required")
+
+    logger.info(f"Searching match by short names: home='{ht}' vs away='{at}'")
+    data = db.get_match_by_teams_with_details(ht, at)
+
     return data
