@@ -33,7 +33,6 @@ class DataCleaner:
 
             import os
 
-            # --- cascade deletes using already-saved cleaned CSVs ---
             try:
                 cleaned_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "cleaned"))
 
@@ -43,15 +42,12 @@ class DataCleaner:
                         ref_teams = pd.read_csv(teams_path)
 
                         if "Team API ID" in df.columns and "Team API ID" in ref_teams.columns:
-                            # diagnostics
                             before_rows = len(df)
                             before_unique = df["Team API ID"].nunique()
 
-                            # enforce numeric
                             df["Team API ID"] = pd.to_numeric(df["Team API ID"], errors="coerce")
                             ref_teams["Team API ID"] = pd.to_numeric(ref_teams["Team API ID"], errors="coerce")
 
-                            # inner-join to keep only rows with valid team ids
                             df = df.merge(
                                 ref_teams[["Team API ID"]].dropna().drop_duplicates(),
                                 on="Team API ID",

@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const content = document.getElementById("content");
     const grid = document.getElementById("grid");
     const navLinks = document.querySelectorAll("nav a");
-    const API_BASE = "http://127.0.0.1:8000/";
+    const API_BASE = "http://127.0.0.1:8003/";
 
     for (const link of navLinks) {
     link.addEventListener("click", (e) => {
@@ -54,10 +54,9 @@ async function loadSummary() {
     for (const item of data) {
         const box = document.createElement("div");
         box.className = "box";
-        const leaguesText = Array.isArray(item.leagues) ? item.leagues.join(", ") : item.leagues;
         box.innerHTML = `
             <h3>${item.team_name} (${item.team_short_name})</h3>
-            <p>Matches Played: ${item.matches_played}</p><p>League: ${leaguesText}</p>`;
+            <p>Matches Played: ${item.matches_played}</p>`;
         grid.appendChild(box);
     }
 }

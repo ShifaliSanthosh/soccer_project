@@ -48,7 +48,7 @@ class Neo4jConnector:
         result = self.run_query("summary")
         if not result:
             return None
-        return [record["team_summary"] for record in result]
+        return [record.get("team_summary") for record in result if "team_summary" in record]
 
     def get_all_teams(self, page: int = 1, page_size: int = 10) -> List[Dict[str, Any]]:
         skip = (page - 1) * page_size

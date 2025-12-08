@@ -16,4 +16,3 @@ class SummaryResponse(BaseModel):
     team_name: str
     team_short_name: str
     matches_played: int
-    leagues: List[str]

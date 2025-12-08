@@ -59,11 +59,9 @@ def generate_node_queries(df, named, logger):
             props = {col: (None if pd.isna(row[col]) or row[col] == "" else row[col]) for col in df.columns}
             props_string = dict_to_cypher_map(props)
 
-            # For TeamAttributes and PlayerAttributes, allow multiple rows per entity
             if named in ["PlayerAttributes", "TeamAttributes"]:
                 query = f"CREATE (n:{named} {props_string});"
             else:
-                # For others, keep MERGE logic
                 value = row[key]
                 merge_value = format_value(value)
                 query = f"MERGE (n:{named} {{{escape_key(key)}: {merge_value}}}) SET n += {props_string};"
