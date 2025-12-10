@@ -1,5 +1,9 @@
 [run]
 omit =
+    main.py
+    *_main.py
+    */main.py
+    */*_main.py
+    */*/main.py
     III_interface/frontend/*
-    II_transformation_loading/*
-    I_extraction/*
+    IV_testing/*

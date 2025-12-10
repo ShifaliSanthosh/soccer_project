@@ -200,12 +200,9 @@ const fetchSearch = async (mode, a, b) => {
   if (!r.ok) {
     throw new Error(r.status);
   }
-
   const j = await r.json();
   return j.data ?? j;
 };
-
-
   const renderKVEntry = ([k, v]) =>
   `<div><strong>${k}:</strong> ${Array.isArray(v) ? v.join(", ") : (v ?? "")}</div>`;
 
@@ -229,6 +226,13 @@ const renderResults = (mode, data) => {
   results.innerHTML = "";
   const items = Array.isArray(data) ? data : [data];
   if (!items.length) { results.innerHTML = "<p>No results found.</p>"; return; }
+
+  if (mode !== "player" && mode !== "team") {
+    const header = document.createElement("div");
+    header.className = "count-header";
+    header.innerHTML = `<h4>${items.length} matches found</h4>`;
+    results.appendChild(header);
+  }
 
   for (const [idx, item] of items.entries()) {
     const card = document.createElement("div");
@@ -258,7 +262,6 @@ const renderResults = (mode, data) => {
     results.appendChild(card);
   }
 };
-
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

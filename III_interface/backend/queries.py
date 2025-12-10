@@ -53,10 +53,10 @@ QUERIES = {
     
     OPTIONAL MATCH (m)-[:PART_OF]->(l:League)
     OPTIONAL MATCH (l)-[:IN_COUNTRY]->(c:Country)
-    
+
     WITH m, home, away, l, c
     ORDER BY m.`Date` DESC
-    
+
     RETURN {
       match: properties(m),
       home_team: properties(home),

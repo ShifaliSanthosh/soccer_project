@@ -94,6 +94,8 @@ nav a:hover {
     min-height: 400px;
 }
 
+.suggestions .item { padding: 8px 10px; cursor: pointer; }
+
 .table-wrapper.full-height {
     flex: 1 1 auto;
     min-height: 0;

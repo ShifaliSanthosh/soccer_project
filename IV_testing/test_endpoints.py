@@ -3,6 +3,7 @@ import sys, os, json, pytest
 from httpx import AsyncClient, ASGITransport
 from jsonschema import validate
 from III_interface.backend.main import app
+from III_interface.backend.dependencies import db
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
@@ -73,8 +74,28 @@ async def test_match_search_valid():
   await get_and_validate("/matches/search?home_team=MEC&away_team=ROS", 200)
 
 @pytest.mark.asyncio
-async def test_match_search_missing_away_team():
-  await get_and_validate("/matches/search?home_team=MEC", 422)
+async def test_match_search_missing_home_away_team():
+  await get_and_validate("/matches/search?", 422)
+
+@pytest.mark.asyncio
+async def test_match_search_empty_strings():
+  await get_and_validate("/matches/search?home_team=&away_team=", 422)
+
+@pytest.mark.asyncio
+async def test_match_search_spaces_only_both():
+  await get_and_validate("/matches/search?home_team=%20&away_team=%20", 400)
+
+@pytest.mark.asyncio
+async def test_match_search_spaces_only_home_and_tabs_away():
+  await get_and_validate("/matches/search?home_team=%20%20&away_team=%09", 400)
+
+@pytest.mark.asyncio
+async def test_get_team_by_name_invalid_name():
+  await get_and_validate("/teams/GHI ", 404)
+
+@pytest.mark.asyncio
+async def test_get_player_by_name_invalid_name():
+  await get_and_validate("/players/Jacob E", 404)
 
 @pytest.mark.asyncio
 async def test_get_all_teams_invalid_pagination():
@@ -99,3 +120,24 @@ async def test_get_all_players_empty_page():
 @pytest.mark.asyncio
 async def test_get_all_matches_empty_page():
   await get_and_validate("/matches?page=9999&page_size=10", 404)
+
+@pytest.mark.asyncio
+async def test_get_countries_leagues_invalid(monkeypatch):
+    monkeypatch.setattr(db, "get_all_countries_with_leagues", lambda: None)
+    await get_and_validate("/countries-leagues", 400)
+
+@pytest.mark.asyncio
+async def test_get_countries_leagues_empty(monkeypatch):
+    monkeypatch.setattr(db, "get_all_countries_with_leagues", lambda: [])
+    await get_and_validate("/countries-leagues", 404)
+
+@pytest.mark.asyncio
+async def test_get_summary_invalid(monkeypatch):
+    monkeypatch.setattr(db, "get_summary", lambda: None)
+    await get_and_validate("/summary", 400)
+
+@pytest.mark.asyncio
+async def test_get_summary_empty(monkeypatch):
+    monkeypatch.setattr(db, "get_summary", lambda: [])
+    await get_and_validate("/summary", 404)
+
