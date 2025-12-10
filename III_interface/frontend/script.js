@@ -1,9 +1,15 @@
 function flattenObject(obj, parentKey = "", result = {}) {
-  for (let key in obj) {
-    if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
-    const value = obj[key], newKey = parentKey ? `${parentKey}.${key}` : key;
-    if (value && typeof value === "object" && !Array.isArray(value)) flattenObject(value, newKey, result);
-    else result[newKey] = value;
+  for (const key in obj) {
+    if (!Object.hasOwn(obj, key)) continue;
+
+    const newKey = parentKey ? `${parentKey}.${key}` : key;
+    const val = obj[key];
+
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      flattenObject(val, newKey, result);
+    } else {
+      result[newKey] = val;
+    }
   }
   return result;
 }
@@ -23,49 +29,82 @@ document.addEventListener("DOMContentLoaded", () => {
     return j && typeof j === "object" && "data" in j ? j.data : j;
   };
 
-  const fetchPage = async (endpoint, page, size) => {
-    const r = await fetch(`${API_BASE}${endpoint}?page=${page}&page_size=${size}`);
-    if (!r.ok) throw new Error(r.status);
-    const j = await r.json();
-    if (j && typeof j === "object" && "data" in j && "total_pages" in j) {
-      const items = Array.isArray(j.data) ? j.data : [];
-      const tp = typeof j.total_pages === "number" && j.total_pages > 0 ? j.total_pages : null;
-      return { page: j.page ?? page, totalPages: tp, items };
-    }
-    const items = Array.isArray(j) ? j : (Array.isArray(j.data) ? j.data : []);
-    const last = items.length < size ? page : null;
-    return { page, totalPages: last ?? null, items };
-  };
+const itemsFrom = (j) => {
+  if (Array.isArray(j)) return j;
+  if (j && Array.isArray(j.data)) return j.data;
+  return [];
+};
 
-  const renderCards = (items, render) => {
-    grid.innerHTML = "";
-    if (!Array.isArray(items) || items.length === 0) {
-      grid.innerHTML = "<p>No data available.</p>";
-      return;
-    }
-    items.forEach(item => {
-      const box = document.createElement("div");
-      box.className = "box";
-      box.innerHTML = render(item);
-      grid.appendChild(box);
-    });
-  };
+const fetchPage = async (endpoint, page, size) => {
+  const r = await fetch(`${API_BASE}${endpoint}?page=${page}&page_size=${size}`);
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
 
-  const renderTable = (container, headers, rows) => {
-    container.innerHTML = "";
-    const wrap = document.createElement("div"); wrap.className = "table-scroll-container";
-    const table = document.createElement("table"); table.className = "data-table";
-    const thead = document.createElement("thead"); const trh = document.createElement("tr");
-    headers.forEach(h => { const th = document.createElement("th"); th.textContent = h; trh.appendChild(th); });
-    thead.appendChild(trh); table.appendChild(thead);
-    const tbody = document.createElement("tbody");
-    rows.forEach(row => {
-      const flat = flattenObject(row); const tr = document.createElement("tr");
-      headers.forEach(h => { const td = document.createElement("td"); const v = flat[h]; td.textContent = Array.isArray(v) ? v.join(", ") : (v ?? ""); tr.appendChild(td); });
-      tbody.appendChild(tr);
-    });
-    table.appendChild(tbody); wrap.appendChild(table); container.appendChild(wrap);
-  };
+  const hasPaging = j && typeof j === "object" && "data" in j && "total_pages" in j;
+  const items = itemsFrom(j);
+
+  if (hasPaging) {
+    const tp = (typeof j.total_pages === "number" && j.total_pages > 0) ? j.total_pages : null;
+    return { page: j.page ?? page, totalPages: tp, items };
+  }
+
+  const last = items.length < size ? page : null;
+  return { page, totalPages: last ?? null, items };
+};
+
+
+ const renderCards = (items, render) => {
+  grid.innerHTML = "";
+  if (!Array.isArray(items) || items.length === 0) {
+    grid.innerHTML = "<p>No data available.</p>";
+    return;
+  }
+  for (const item of items) {
+    const box = document.createElement("div");
+    box.className = "box";
+    box.innerHTML = render(item);
+    grid.appendChild(box);
+  }
+};
+
+const renderTable = (container, headers, rows) => {
+  container.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "table-scroll-container";
+  const table = document.createElement("table");
+  table.className = "data-table";
+  const thead = document.createElement("thead");
+  const trh = document.createElement("tr");
+
+  for (const h of headers) {
+    const th = document.createElement("th");
+    th.textContent = h;
+    trh.appendChild(th);
+  }
+
+  thead.appendChild(trh);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  for (const row of rows) {
+    const flat = flattenObject(row);
+    const tr = document.createElement("tr");
+    for (const h of headers) {
+      const td = document.createElement("td");
+      const v = flat[h];
+      td.textContent = Array.isArray(v) ? v.join(", ") : (v ?? "");
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  container.appendChild(wrap);
+}
+
+
 
   const renderPager = (container, page, totalPages, onPrev, onNext) => {
     container.innerHTML = "";
@@ -76,14 +115,17 @@ document.addEventListener("DOMContentLoaded", () => {
     bar.append(prev, info, next); container.appendChild(bar);
   };
 
-  const loadSummary = async () => {
-    titleEl.textContent = "Dashboard Summary";
-    const data = await fetchSimple("summary");
-    renderCards(data, (item) => {
-      const leaguesText = Array.isArray(item.leagues) ? item.leagues.join(", ") : (item.leagues ?? "");
-      return `<h3>${item.team_name} (${item.team_short_name})</h3><p>Matches Played: ${item.matches_played}</p>${leaguesText ? `<p>Leagues: ${leaguesText}</p>` : ""}`;
-    });
-  };
+ const loadSummary = async () => {
+  titleEl.textContent = "Dashboard Summary";
+  const data = await fetchSimple("summary");
+  renderCards(data, item => {
+    const leaguesText = Array.isArray(item.leagues) ? item.leagues.join(", ") : (item.leagues ?? "");
+    let html = "<h3>" + item.team_name + " (" + item.team_short_name + ")</h3>";
+    html += "<p>Matches Played: " + item.matches_played + "</p>";
+    if (leaguesText) html += "<p>Leagues: " + leaguesText + "</p>";
+    return html;
+  });
+};
 
   const loadCountriesLeagues = async () => {
     titleEl.textContent = "Countries & Leagues";
@@ -144,44 +186,79 @@ const loadSearch = () => {
   };
   modeSel.addEventListener("change", updateInputs); updateInputs();
 
-  const fetchSearch = async (mode, a, b) => {
-    let url = mode === "player" ? `${API_BASE}players/${encodeURIComponent(a)}`
-      : mode === "team" ? `${API_BASE}teams/${encodeURIComponent(a)}`
-      : `${API_BASE}matches/search?home_team=${encodeURIComponent(a)}&away_team=${encodeURIComponent(b)}`;
-    const r = await fetch(url); if (!r.ok) throw new Error(r.status); const j = await r.json(); return j.data ?? j;
-  };
+const fetchSearch = async (mode, a, b) => {
+  let url;
+  if (mode === "player") {
+    url = `${API_BASE}players/${encodeURIComponent(a)}`;
+  } else if (mode === "team") {
+    url = `${API_BASE}teams/${encodeURIComponent(a)}`;
+  } else {
+    url = `${API_BASE}matches/search?home_team=${encodeURIComponent(a)}&away_team=${encodeURIComponent(b)}`;
+  }
 
-  const renderKV = (obj) => Object.entries(obj || {}).map(([k, v]) => `<div><strong>${k}:</strong> ${Array.isArray(v) ? v.join(", ") : v}</div>`).join("");
+  const r = await fetch(url);
+  if (!r.ok) {
+    throw new Error(r.status);
+  }
 
-  const renderResults = (mode, data) => {
-    results.innerHTML = ""; const items = Array.isArray(data) ? data : [data];
-    if (!items.length) { results.innerHTML = "<p>No results found.</p>"; return; }
-    items.forEach((item, idx) => {
-      const card = document.createElement("div"); card.className = "card";
-      if (mode === "player") {
-        const p = item.player || {}, attrs = item.player_attributes || [];
-        card.innerHTML = `
-          <h3>${p["Player Name"] || ""}</h3>
-          <p>Player API ID: ${p["Player API ID"] ?? ""} | FIFA API ID: ${p["Player FIFA API ID"] ?? ""} | ID: ${p["ID"] ?? ""}</p>
-          <p>Age: ${p["Age"] ?? ""} | Birthday: ${p["Birthday"] ?? ""} | Height: ${p["Height"] ?? ""} | Weight: ${p["Weight"] ?? ""}</p>
-          ${attrs.length ? `<details ${idx===0?"open":""}><summary>${attrs.length} Attribute Records</summary>${attrs.map(a=>`<div class="attr">${renderKV(a)}</div>`).join('<hr class="divider">')}</details>` : ""}`;
-      } else if (mode === "team") {
-        const t = item.team || {}, attrs = item.team_attributes || [];
-        card.innerHTML = `
-          <h3>${t["Team Long Name"] || t["Team Name"] || ""}</h3>
-          <p>Short: ${t["Team Short Name"] ?? ""} | Team API ID: ${t["Team API ID"] ?? ""} | FIFA API ID: ${t["Team FIFA API ID"] ?? ""} | ID: ${t["ID"] ?? ""} }</p>
-          ${attrs.length ? `<details ${idx===0?"open":""}><summary>${attrs.length} Attribute Records</summary>${attrs.map(a=>`<div class="attr">${renderKV(a)}</div>`).join('<hr class="divider">')}</details>` : ""}`;
-      } else {
-        const m = item.match || {}, home = item.home_team || {}, away = item.away_team || {};
-        card.innerHTML = `
-          <h3>${home["Team Short Name"] || home["Team Long Name"] || "Home"} vs ${away["Team Short Name"] || away["Team Long Name"] || "Away"}</h3>
-          <p>Date: ${m["Date"] ?? ""} | Score: ${m["Match Score"] ?? ""}</p>
-          <p>League: ${item.league ?? ""} | Country: ${item.country ?? ""}</p>
-          <p>Stage: ${m["Stage"] ?? ""} | League ID: ${m["League ID"] ?? ""} | ID: ${m["ID"] ?? ""} | Home Team Goal: ${m["Home Team Goal"] ?? ""} | Away Team Goal: ${m["Away Team Goal"] ?? ""} | Season: ${m["Season"] ?? ""} | Country ID: ${m["Country ID"] ?? ""}</p>`;
-      }
-      results.appendChild(card);
-    });
-  };
+  const j = await r.json();
+  return j.data ?? j;
+};
+
+
+  const renderKVEntry = ([k, v]) =>
+  `<div><strong>${k}:</strong> ${Array.isArray(v) ? v.join(", ") : (v ?? "")}</div>`;
+
+  const renderKV = (obj) =>
+  Object.entries(obj || {})
+    .map(renderKVEntry)
+    .join("");
+
+function buildAttrsDetails(attrs, idx) {
+  if (!attrs?.length) return "";
+  const open = idx === 0 ? " open" : "";
+  let html = "";
+  for (let i = 0; i < attrs.length; i++) {
+    if (i) html += '<hr class="divider">';
+    html += '<div class="attr">' + renderKV(attrs[i]) + '</div>';
+  }
+  return `<details${open}><summary>${attrs.length} Attribute Records</summary>${html}</details>`;
+}
+
+const renderResults = (mode, data) => {
+  results.innerHTML = "";
+  const items = Array.isArray(data) ? data : [data];
+  if (!items.length) { results.innerHTML = "<p>No results found.</p>"; return; }
+
+  for (const [idx, item] of items.entries()) {
+    const card = document.createElement("div");
+    card.className = "card";
+    let html = "";
+
+    if (mode === "player") {
+      const p = item.player || {};
+      html = `<h3>${p["Player Name"] || ""}</h3>
+        <p>Player API ID: ${p["Player API ID"] ?? ""} | FIFA API ID: ${p["Player FIFA API ID"] ?? ""} | ID: ${p["ID"] ?? ""}</p>
+        <p>Age: ${p["Age"] ?? ""} | Birthday: ${p["Birthday"] ?? ""} | Height: ${p["Height"] ?? ""} | Weight: ${p["Weight"] ?? ""}</p>
+        ${buildAttrsDetails(item.player_attributes || [], idx)}`;
+    } else if (mode === "team") {
+      const t = item.team || {};
+      html = `<h3>${t["Team Long Name"] || t["Team Name"] || ""}</h3>
+        <p>Short: ${t["Team Short Name"] ?? ""} | Team API ID: ${t["Team API ID"] ?? ""} | FIFA API ID: ${t["Team FIFA API ID"] ?? ""} | ID: ${t["ID"] ?? ""}</p>
+        ${buildAttrsDetails(item.team_attributes || [], idx)}`;
+    } else {
+      const m = item.match || {}, home = item.home_team || {}, away = item.away_team || {};
+      html = `<h3>${home["Team Short Name"] || home["Team Long Name"] || "Home"} vs ${away["Team Short Name"] || away["Team Long Name"] || "Away"}</h3>
+        <p>Date: ${m["Date"] ?? ""} | Score: ${m["Match Score"] ?? ""}</p>
+        <p>League: ${item.league ?? ""} | Country: ${item.country ?? ""}</p>
+        <p>Stage: ${m["Stage"] ?? ""} | League ID: ${m["League ID"] ?? ""} | ID: ${m["ID"] ?? ""} | Home Team Goal: ${m["Home Team Goal"] ?? ""} | Away Team Goal: ${m["Away Team Goal"] ?? ""} | Season: ${m["Season"] ?? ""} | Country ID: ${m["Country ID"] ?? ""}</p>`;
+    }
+
+    card.innerHTML = html;
+    results.appendChild(card);
+  }
+};
+
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -203,6 +280,13 @@ const loadSearch = () => {
     if (section === "matches") return loadTable("matches", "Matches");
     if (section === "search") return loadSearch();
   };
-  document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", (e) => { e.preventDefault(); const sec = a.dataset.section; loadSection(sec); }));
-  loadSection("summary");
+    const navLinks = document.querySelectorAll("nav a");
+    for (const a of navLinks) {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const sec = a.dataset.section;
+        loadSection(sec);
+      });
+    }
+    loadSection("summary");
 });

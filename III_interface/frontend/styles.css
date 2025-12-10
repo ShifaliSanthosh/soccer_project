@@ -86,13 +86,6 @@ nav a:hover {
     gap: 12px;
 }
 
-.box {
-    border: 1px solid #e0e0e0;
-    padding: 12px;
-    border-radius: 8px;
-    background: #fff;
-}
-
 #grid.table-mode {
     display: flex;
     flex-direction: column;
