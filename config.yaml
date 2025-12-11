@@ -1,11 +1,2 @@
 neo4j:
   url: "bolt://localhost:7687"
-
-constants:
-  PLAYER_API_ID: "Player API ID"
-  TEAM_API_ID: "Team API ID"
-  HOME_TEAM_API_ID: "Home Team API ID"
-  AWAY_TEAM_API_ID: "Away Team API ID"
-  HOME_TEAM_GOAL: "Home Team Goal"
-  AWAY_TEAM_GOAL: "Away Team Goal"
-
